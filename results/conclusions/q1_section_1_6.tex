@@ -1,0 +1,74 @@
+\subsection{Conclusions and recommendations}
+\label{sec:q1-conclusions}
+
+We first answer Question~1 across the numerical experiments and then
+give conditional recommendations to the DSO, the community manager
+and the members. All thresholds come from one-dimensional sweeps
+around the base case $(f,\beta^{\mathrm{DSO}},\alpha^{\mathrm{DSO}})
+=(1.3,0.75,10~\mathrm{DKK/kWh})$.
+
+\paragraph{Contract value and participation.}
+From $\mathcal R$ to $\mathcal I$ and $\mathcal C$, peak import falls
+from 27.60 to 11.08 and 9.39~kW, and feeder exceedance
+from 66.70 to 4.29 and zero~kWh. The community contract saves
+26.08~DKK/day against $\mathcal R$ and 107.97 against
+$\mathcal I$. Under the same terms, $J^{\mathcal C}\le J^{\mathcal I}$
+because the individual schedules can be reproduced under the shared
+cap. There is no such ordering against $\mathcal R$, which faces no
+cap. Collective signing pays at $f\ge1.139$, and individual signing
+at $f\ge1.848$, using conservatively rounded thresholds. Between
+the exact crossings, only collective signing pays in aggregate. At the base cap and
+penalty, the community breaks even at a discount of approximately
+48.38\%.
+
+\paragraph{Distribution of the collective gain.}
+Under dual settlement only 3/16 members beat their best alternative,
+while the manager retains 163.766~DKK/day of capacity rent.
+Battery-only members lose against both benchmarks. All members with
+PV and batteries beat $\mathcal I$, but only 2/4 beat $\mathcal R$.
+Mean losses against $\mathcal R$ increase with the deviation-cost
+slope. Minimum rebates of 149.92~DKK/day against $\mathcal R$,
+or 155.47 against each member's better option, fit within
+the retained rent. Paying these rebates and returning the remaining
+rent achieves IR and exact budget balance at the efficient dispatch.
+
+\paragraph{Recommendations to the DSO.}
+If eliminating exceedance is the priority, $\mathcal C$ achieves it.
+If revenue retention also matters, compare revenues of
+93.88, 64.73 and 24.70~DKK/day under
+$\mathcal R$, $\mathcal I$ and $\mathcal C$. Individual-contract
+revenue includes 42.88~DKK of penalties. Revenue forgone per
+kWh of exceedance removed is 0.47 under $\mathcal I$ and
+1.04~DKK/kWh under $\mathcal C$. The 9.39~kW cap is a verified
+feasible choice, above the 8.23~kW collective break-even cap.
+Choosing an optimal cap requires valuing capacity relief. Since
+discounts leave the community's feeder indicators unchanged in the
+tested sweep, set the discount above the 48.38\% break-even
+point with a participation margin, and check that rebates can be
+funded. The tested penalty of 4.50~DKK/kWh exceeds
+$\alpha_{\mathrm{crit}}^{\mathcal C}
+=0.125+\max_t\chi_t^{\mathcal C}\simeq4.31$~DKK/kWh.
+An additional margin costs nothing while zero exceedance remains
+optimal. Recheck the combined terms and changed operating days,
+because these thresholds come from separate parameter sweeps.
+
+\paragraph{Recommendations to the community manager.}
+Confirm $J^{\mathcal C}<J^{\mathcal R}$ before signing, and commit
+to a rebate rule. Dual prices support efficient dispatch and provide
+revenue adequacy, but leave 13/16 members worse off than their best
+alternative. Use the capacity rent for fixed rebates that cover these
+losses and return the remainder. Question~2 examines whether hourly
+prices can achieve the required allocation while preserving
+coordination.
+
+\paragraph{Recommendations to members.}
+Compare $K_i^{\mathcal R}$, $K_i^{\mathcal I}$ and $K_i^{\mathcal C}$,
+and require a stated rebate rule before signing. Battery-only members'
+mean gains are -14.38~DKK/day against $\mathcal R$ and
+-12.445 against $\mathcal I$. Load-only members' mean gain is
+-18.52~DKK/day against $\mathcal R$. These groups should join
+with compensation. The low-slope classes provide most load shifting
+but lose on average, and should seek rewards for this contribution.
+The highest-slope class nearly breaks even against $\mathcal I$
+on average, with a -0.71~DKK/day mean gain, so each member
+must still check its own outcome.

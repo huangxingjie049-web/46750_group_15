@@ -1,0 +1,219 @@
+% Requires the report's existing amsmath and booktabs packages.
+% Replace the existing Section 1.5. Equations continue from (28).
+\subsection{Dual settlement, budget balance and individual rationality}
+\label{sec:q1-dual-settlement}
+
+\paragraph{Scenario and settlement.}
+We use the base case because centralized dispatch costs
+$J^{\mathcal C}=372.162<J^{\mathcal R}=398.242$~DKK/day,
+saving the community 26.08~DKK/day. We settle its saved optimal
+dispatch at the hourly balance multiplier $\lambda_t^{\mathcal C}$
+of (18c), equal to the negative of the corresponding Gurobi
+\texttt{Pi} under our sign convention. Member $i$'s daily cost is
+\begin{equation}
+K_i^{\mathcal C}
+=F_i^{\mathcal C}
++\sum_{t\in\mathcal T}\lambda_t^{\mathcal C}q_{i,t}^{\mathcal C},
+\label{eq:q1-member-settlement}
+\end{equation}
+where $F_i^{\mathcal C}$ includes PV production cost and load-deviation
+disutility. For each outside option we define
+\[
+G_i^{\mathcal C\mid m}=K_i^m-K_i^{\mathcal C},
+\quad m\in\{\mathcal R,\mathcal I\},
+\qquad
+G_i^{\mathcal C\mid\mathrm{best}}
+=\min\{K_i^{\mathcal R},K_i^{\mathcal I}\}-K_i^{\mathcal C}.
+\]
+Each benchmark uses its own optimal dispatch and complete costs.
+Nonnegative gains satisfy individual rationality (IR), with a numerical
+tolerance of $2\times10^{-6}$~DKK. The best-option test requires IR
+against both alternatives for the same member. Consistently with
+(18c)--(18d), within-cap imports cost $a_t^d$, excess imports cost
+$p_t+\alpha^{\mathrm{DSO}}$, and exports receive $b_t^d$.
+
+\paragraph{Internal price formation.}
+Trading stationarity and complementary slackness give
+\[
+\begin{aligned}
+\lambda_t^{\mathcal C}&=a_t^d+\chi_t^{\mathcal C}
+&&\text{if }P_t^{\mathrm{imp,cap}}>0,\\
+\lambda_t^{\mathcal C}&=b_t^d
+&&\text{if }P_t^{\mathrm{exp}}>0,\\
+b_t^d\le\lambda_t^{\mathcal C}&\le a_t^d
+&&\text{if }P_t^{\mathrm{imp}}=P_t^{\mathrm{exp}}=0.
+\end{aligned}
+\]
+The excess-import variable also imposes
+$\lambda_t^{\mathcal C}\le p_t+\alpha^{\mathrm{DSO}}$,
+with equality when $x_t>0$. At $t=17$, positive imports are below
+the cap, so $\chi_t^{\mathcal C}=0$ and
+$\lambda_t^{\mathcal C}=a_t^d=1.625$~DKK/kWh.
+At $t=18$--$20$ the community exports, while at $t=21$ it trades
+nothing. The cap has a positive multiplier in
+18 of 24 hours, including overnight hours.
+At $t=11$,
+$\lambda_{11}^{\mathcal C}=1.225+4.185
+=5.410$~DKK/kWh, producing 39.297~DKK of capacity
+rent, the largest hourly contribution. A positive multiplier identifies
+a capacity limit with marginal value. A binding constraint can also
+have a zero multiplier, as explained in the Week~3 duality notes.
+
+\paragraph{Manager budget and capacity rent.}
+Members pay the manager a net 342.766~DKK/day, while its net
+external cost $C_{\mathrm{ext}}^{\mathcal C}$ is 179.000~DKK/day.
+This external cost is the trading term in (18a), including both import
+tiers, export receipts and penalties. The budget identity is
+\begin{equation}
+B^{\mathcal C}
+=\sum_{i\in\mathcal N}\sum_{t\in\mathcal T}
+\lambda_t^{\mathcal C}q_{i,t}^{\mathcal C}
+-C_{\mathrm{ext}}^{\mathcal C}
+=\sum_{t\in\mathcal T}\chi_t^{\mathcal C}\bar P_t^{\mathrm{DSO}}
+=163.766~\mathrm{DKK/day}.
+\label{eq:q1-budget-capacity-rent}
+\end{equation}
+The last equality follows from trading stationarity and complementary
+slackness, using the report's one-hour convention. At an optimum of this
+LP, $\chi_t^{\mathcal C}\ge0$ and $\bar P_t^{\mathrm{DSO}}\ge0$ imply
+$B^{\mathcal C}\ge0$. This establishes revenue adequacy. Exact budget
+balance holds if and only if
+$\chi_t^{\mathcal C}\bar P_t^{\mathrm{DSO}}=0$ in every hour, and
+fails in the base case. The Week~4 discussion distinguishes allocative
+efficiency, revenue adequacy, envy-freeness and incentive
+compatibility.\footnote{DTU 46750, Week~4 lecture notes,
+\emph{Pricing in Electricity Markets}, Sections~4--5.}
+Here the capacity rent plays the same role as congestion rent under
+nodal pricing. The IR failures concern the allocation of payments at
+an efficient centralized dispatch.
+
+\paragraph{Individual rationality by consumer type.}
+Table~\ref{tab:q1-ir-by-type} groups the 16 members by assets and by
+load-deviation slope. Only \texttt{C1\_PV}, \texttt{C1\_PVB} and
+\texttt{C2\_PVB} pass the best-option test. In total,
+3/16 members pass IR against $\mathcal R$ and
+8/16 against $\mathcal I$. Both the mean gain and the pass
+count are reported because a positive group mean can coexist with
+losses for individual members.
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Under dual settlement only 3/16 members match or beat their
+best alternative. Battery-only members lose against both benchmarks,
+all PV-and-battery members beat individual contracts, and mean losses
+against $\mathcal R$ increase with the deviation-cost slope.
+Mean gains are in DKK per member per day.}
+\label{tab:q1-ir-by-type}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & \shortstack{Mean gain\\vs.\ $\mathcal R$}
+& \shortstack{IR\\vs.\ $\mathcal R$}
+& \shortstack{Mean gain\\vs.\ $\mathcal I$}
+& \shortstack{IR\\vs.\ $\mathcal I$}
+& \shortstack{IR\\vs.\ best}\\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A. Asset classes}}\\
+Load only & -18.518 & 0/4 & -6.473 & 1/4 & 0/4 \\
+Load + PV & -2.862 & 1/4 & +1.966 & 3/4 & 1/4 \\
+Load + battery & -14.379 & 0/4 & -12.445 & 0/4 & 0/4 \\
+Load + PV + battery & +1.336 & 2/4 & +3.004 & 4/4 & 2/4 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B. Deviation-cost slopes (DKK/kWh)}}\\
+$c^L=0.25$ & -3.568 & 2/4 & -3.141 & 2/4 & 2/4 \\
+$c^L=0.50$ & -6.287 & 1/4 & -4.317 & 2/4 & 1/4 \\
+$c^L=1.00$ & -11.283 & 0/4 & -5.781 & 1/4 & 0/4 \\
+$c^L=2.00$ & -13.283 & 0/4 & -0.710 & 3/4 & 0/4 \\
+\midrule
+All members & -- & 3/16 & -- & 8/16 & 3/16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mechanism by deviation-cost slope.}
+Relative to $\mathcal R$, mean losses increase with $c_i^L$.
+High-slope members retain more of their preferred load in expensive
+hours and therefore pay more capacity rent. The community instead
+uses more of the low-slope members' flexibility.
+Table~\ref{tab:q1-slope-decomposition} explains the comparison with
+$\mathcal I$. The net electricity bill includes import payments,
+export receipts and any penalty. Gains equal deviation-cost savings
+plus PV-cost savings minus the net bill increase. High-slope members
+avoid expensive load adjustments imposed by their individual caps,
+which offsets much of their higher internal bill. The two low-slope
+classes incur higher deviation costs under $\mathcal C$ while also
+paying higher net bills. Thus their contribution to community
+flexibility does not ensure a private gain under dual settlement.
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\caption{Savings on load adjustments offset most of the high-slope
+class's higher electricity bill. PV-cost changes are included so that
+the components reconcile with gains against $\mathcal I$.
+All monetary entries are means in DKK per member per day.}
+\label{tab:q1-slope-decomposition}
+\begin{tabular}{rrrrr}
+\toprule
+$c_i^L$ & \shortstack{Net bill\\$\mathcal C-\mathcal I$}
+& \shortstack{Deviation cost\\$\mathcal I-\mathcal C$}
+& \shortstack{PV cost\\$\mathcal I-\mathcal C$}
+& \shortstack{Gain\\vs.\ $\mathcal I$}\\
+\midrule
+0.25 & +2.050 & -1.492 & +0.402 & -3.141 \\
+0.50 & +2.812 & -2.002 & +0.497 & -4.317 \\
+1.00 & +10.568 & +4.491 & +0.296 & -5.781 \\
+2.00 & +14.991 & +13.932 & +0.349 & -0.710 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mechanism by assets.}
+For battery-only members, the mean net electricity bill increases by
+17.548~DKK relative to $\mathcal I$, exceeding
+the 5.103~DKK reduction in load-deviation
+cost. Their total cost therefore increases by
+12.445~DKK per member, and none passes either IR
+test. PV-and-battery members receive an additional
+12.54~DKK per member from electricity sales
+relative to $\mathcal I$. After including purchases and private costs,
+their mean total cost falls by 3.00~DKK. All four beat
+$\mathcal I$, but only two beat $\mathcal R$. Load-only members
+continue purchasing the part of demand that cannot be shifted out
+of high-price hours, losing on average 6.47~DKK against $\mathcal I$
+and 18.52~DKK against $\mathcal R$. These outcomes depend jointly
+on asset ownership and the deviation-cost slope.
+
+\paragraph{Redistribution and the link to Question 2.}
+The accounts reconcile as
+\[
+\begin{aligned}
+\sum_i K_i^{\mathcal C}-B^{\mathcal C}
+&=J^{\mathcal C}\\
+&\simeq 535.928729-163.766295\\
+&=372.162434\quad\text{(DKK/day)}.
+\end{aligned}
+\]
+At this fixed dispatch, the minimum rebates needed to cover member
+losses against $\mathcal R$ and their better outside options are
+\[
+\begin{aligned}
+\sum_i[-G_i^{\mathcal C\mid\mathcal R}]_+
+&=149.92~\mathrm{DKK/day},\\
+\sum_i[-G_i^{\mathcal C\mid\mathrm{best}}]_+
+&=155.47~\mathrm{DKK/day}.
+\end{aligned}
+\]
+Both amounts are below the
+163.766~DKK rent, so the manager can fund these rebates and
+return the remainder while maintaining IR and exact budget balance.
+More generally, with unrestricted fixed transfers and exact budget
+balance, the community can make every member weakly better off than
+$\mathcal I$ because $J^{\mathcal C}\le J^{\mathcal I}$.
+The corresponding condition against $\mathcal R$ is
+$J^{\mathcal C}\le J^{\mathcal R}$, while satisfying each member's
+better alternative requires
+$J^{\mathcal C}\le\sum_i\min\{K_i^{\mathcal R},K_i^{\mathcal I}\}$.
+The base case satisfies all three conditions. Question~2 examines
+whether uniform hourly prices can achieve the required coordination
+and allocation of payments.
