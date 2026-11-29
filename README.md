@@ -46,7 +46,7 @@ You can also run each script by itself from this folder, in the order of the tab
 Other files:
 
 - `consistency_checks.py` – extra model checks, used by `base_case.py`.
-- `Assignment2_Q1_base_case.ipynb` – notebook that runs the base case and shows the tables and figures. Open it in this folder. `build_notebook.py` rebuilds it.
+- `Assignment2_Q1_base_case.ipynb` – notebook that runs the base case and shows the tables and figures. Open it in this folder.
 - `python base_case.py --plots-only` redraws the base-case figures from saved results.
 
 ## 4. Input data (`data/`)
