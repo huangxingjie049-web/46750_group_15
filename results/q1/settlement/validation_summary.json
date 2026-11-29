@@ -1,0 +1,42 @@
+{
+  "tolerance": 2e-06,
+  "source_model_directory": ".",
+  "source_objectives_DKK": {
+    "R": 398.2416941828257,
+    "I": 480.13342557849177,
+    "C": 372.16243447368413
+  },
+  "saved_solver_certificates": {
+    "R": {
+      "primal_violation": 1.249000902703301e-16,
+      "stationarity_residual": 2.220446049250313e-16,
+      "dual_sign_violation": 0.0,
+      "complementarity_residual": 0.0,
+      "primal_dual_gap": 4.547473508864641e-13,
+      "reconstructed_objective_error": 2.2737367544323206e-13
+    },
+    "I": {
+      "primal_violation": 1.1102230246251565e-16,
+      "stationarity_residual": 8.881784197001252e-16,
+      "dual_sign_violation": 4.440892098500626e-16,
+      "complementarity_residual": 4.440892098500626e-16,
+      "primal_dual_gap": 2.8421709430404007e-13,
+      "reconstructed_objective_error": 8.526512829121202e-13
+    },
+    "C": {
+      "primal_violation": 1.1102230246251565e-16,
+      "stationarity_residual": 6.661338147750939e-16,
+      "dual_sign_violation": 2.220446049250313e-16,
+      "complementarity_residual": 8.881784197001252e-16,
+      "primal_dual_gap": 3.979039320256561e-13,
+      "reconstructed_objective_error": 1.1368683772161603e-13
+    }
+  },
+  "maximum_budget_rent_residual_DKK": 7.105427357601002e-15,
+  "member_cost_objective_residuals_DKK": {
+    "R": -2.2737367544323206e-13,
+    "I": -9.663381206337363e-13,
+    "C": 0.0
+  },
+  "all_accounting_and_price_checks_passed": true
+}

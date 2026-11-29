@@ -1,263 +1,138 @@
-# DTU 46750 — Group 15: solve and generate all report figures
+# DTU 46750 · Assignment 2 · Group 15
 
-![Code modules and report export](docs/diagrams/module_relationships.png)
+The package contains the three energy-community studies, their inputs and the recorded results. Run commands from the folder containing `main.py` and `requirements.txt`. For a question-specific command list, see [Q1](Q1/README.md), [Q2](Q2/README.md) or [Q3](Q3/README.md).
 
-**This Python package integrates the contents of all branches and modularizes them, enabling the reader to better understand the code and its relationship to the results presented in the report.** The original JSON inputs, shared optimization model, code comments, single root `main.py`, and validation/test coverage are retained.
+## Install and run
 
+Use Python 3.10 or newer. Full community and stochastic solves require a Gurobi licence that supports the model size. The reference Gurobi version is 13.0.3. [Gurobi academic licence setup](https://support.gurobi.com/hc/en-us/articles/13207658935185-How-do-I-retrieve-an-Academic-Named-User-license)
 
-## 1. Run the complete report package
+**Python virtual environment**
 
-Run from the directory containing `main.py`:
+| Shell | Create | Activate |
+| --- | --- | --- |
+| Windows PowerShell | `py -3 -m venv .venv` | `.\.venv\Scripts\Activate.ps1` |
+| Windows Command Prompt | `py -3 -m venv .venv` | `.venv\Scripts\activate.bat` |
+| macOS/Linux Bash or Zsh | `python3 -m venv .venv` | `source .venv/bin/activate` |
 
-```bash
+If PowerShell blocks activation, use `.venv\Scripts\python.exe` in place of `python`. On macOS/Linux the direct interpreter path is `.venv/bin/python`.
+
+**Anaconda or Miniconda**
+
+On Windows use Anaconda Prompt. On macOS or Linux open a terminal with Conda available.
+
+```sh
+conda create -n dtu46750-a2 python=3.12 pip
+conda activate dtu46750-a2
+```
+
+**In either environment**
+
+```sh
 python -m pip install -r requirements.txt
-python -m pytest -q
-python main.py --task all
+python main.py
 ```
 
-The default full run executes all numerical experiments, checks physical and KKT
-conditions for every scenario, compares 426 report checkpoints, and then freshly
-renders all 26 numbered report figures. Numerical failures stop before plotting.
+`python main.py` runs the Q1–Q3 checks in order. Use `python main.py validate q1` or `python main.py validate q2` to stop earlier. For a quick review using recorded outputs, run Q1 with `python Q1/run_all.py --no-solve`, the Q2 figure command, or the Q3 archived figure command below.
 
-**The newly generated report pictures are in `results/report/figures/`.**
-The Q1/Q2/Q3 folders and filenames match the paths used in the uploaded LaTeX.
-`results/report/figure_index.csv` maps Figures 1–26 to those files.
+## Code, inputs and results
 
-`results/report/numerical_match.csv` contains, for every checkpoint, its source
-LaTeX file, computed output file, report value, computed value, difference,
-tolerance, and pass/fail status. `results/report/manifest.json` records the
-comparison scope, generated-image hashes, source numerical files, and drawing
-provenance. The report's own text is not rewritten.
+![Assignment 2 code and data flow](docs/code_structure.png)
 
-## 2. Python environment
+| Code | Entry points and responsibilities |
+| --- | --- |
+| `Q1/` | `main.py` loads the common case and builds the R, I and C models. `base_case.py` solves and validates them. Separate scripts compute contract metrics, run sensitivities, perform settlement and redraw figures. |
+| `Q2/` | `Q2_1/data_interface.py` adapts the Q1 case for the follower LP and KKT checks. `Q2_2/` contains the KKT builder, manager experiments and plots. `run_experiment.py` selects a case and saves its console output. |
+| `Q3/` | `q3/` contains the scenario generator, member bridge, stochastic model, evaluator and figure code. It reads Q1's C benchmark and reuses Q2's KKT builder and recorded DP prices. `experiments.py` runs the numbered experiments. |
+| `main.py` | Runs validation across the three questions in dependency order. |
 
-Recommended: **Python 3.12, 64-bit**, with Gurobi 13.0.1. Use `requirements.txt`
-for bounded compatible dependencies, or `requirements-lock.txt` for the exact
-top-level versions used in verification. An environment is needed only for
-computing: after running, the generated PNG/JPG files can be opened without Python.
+| Location | Contents |
+| --- | --- |
+| `data/` | Shared d1 case: community and member assets, appliance parameters, bus prices and tariffs, and the DSO contract. |
+| `data/q3/` | Preference uncertainty rules and the four recorded candidate price vectors used as experiment inputs. |
+| `results/q1/` | Base dispatch and duals, R/I/C diagnostics, contract value, sensitivities, settlement and figures. |
+| `results/q2/` | Outside-option JSONs, experiment logs, figures, feasible IR solutions when available, and the recorded DP price source in `recorded/`. |
+| `results/q3/` | Generated scenarios, logs, solver results, evaluation tables and figures. The supplied report snapshot is in `recorded/`. Its redraw command writes to `recorded_review/`. |
 
-### Windows PowerShell
+Q3 uses seed 1 for the in-sample scenarios and seed 1000 for 100 out-of-sample scenarios. The nested N study takes prefixes of the N=20 draw. Its N=1 draw differs from the deterministic benchmark, which fixes θ=1.
 
-```powershell
-python --version
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-lock.txt
-python -m pytest -q
-python main.py --task all
-```
+### When you change something
 
-If activation is blocked, call the interpreter directly:
+| Change | Update or rerun |
+| --- | --- |
+| Shared inputs or Q1 dispatch formulation | Rebuild Q1 and regenerate Q2 outside options. Rerun affected Q2 experiments and the Q3 scenarios and runs. |
+| Q1 member fields or C CSV columns | Update the Q2 adapter and C comparison, and the Q3 bridge and price reader as needed. Run the validation chain. |
+| Follower formulation or Q2 KKT builder | Check the Q2 follower LP and KKT system together. Update the separate Q3 fixed-price evaluator if member behavior changes, then rerun affected Q2/Q3 experiments. |
+| Q2 manager settings or historical DP prices | Rerun the affected Q2 case. Change the recorded DP input only if the Q3 benchmark or fallback start should also change. |
+| Q3 uncertainty rules or seeds | Regenerate Q3 scenarios, then rerun the affected solves and evaluations on consistent sets. |
+| Figure styling | Redraw from the corresponding results. Q2's report plots use Q1's C CSV and recorded Q2 series. Refresh those series before plotting new Q2 runs. |
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe main.py --task all
-```
+## Report experiments
 
-### Windows CMD
+### Q1 · Contract value and settlement
 
-```bat
-python -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements-lock.txt
-python -m pytest -q
-python main.py --task all
-```
+Run the base case before computing metrics or settlement, and compute the metrics before the sensitivity sweep. `python Q1/run_all.py` runs the complete sequence.
 
-### macOS / Linux
+| Experiment | Command | Main output |
+| --- | --- | --- |
+| §§1.1–1.2 · R/I/C base case, validation, Tables 4–5 and Fig. 1 | `python Q1/base_case.py` | results/q1/base_case/ |
+| §1.3 · Contract value metrics | `python Q1/contract_metrics.py` | results/q1/contract_metrics/contract_value_metrics.csv |
+| §§1.4, 1.6 · Discount, cap and penalty sweeps, Table 6 and Figs. 2–3 | `python Q1/sensitivity.py` | results/q1/sensitivity/ |
+| §1.5 · Settlement, budget balance and IR, Table 7 | `python Q1/settlement_analysis.py` | results/q1/settlement/ |
+| §1.2 · Standalone R/I/C dispatch diagnostic | `python Q1/main.py --variant all` | results/q1/minimum/ |
+| §1.2 · Reference dispatch tie audit | `python Q1/audit_reference_ties.py` | results/q1/minimum/reference_tie_audit.json |
+| Redraw Fig. 1 from saved dispatch | `python Q1/base_case.py --plots-only` | results/q1/base_case/ |
+| Redraw Figs. 2–3 from saved sweep data | `python Q1/plot_results.py` | results/q1/sensitivity/ |
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-lock.txt
-python -m pytest -q
-python main.py --task all
-```
+### Q2 · Uniform dynamic pricing
 
-### Conda
+All commands write a log to `results/q2/logs/` and keep the console output. The C-price check and feeder figure read `results/q1/base_case/C/`. Regenerate outside options after changing Q1 inputs. Manager runs use a 180-second limit and a 2% MIP-gap target. IR relaxation uses a 300-second limit and prioritizes total IR slack before social cost. A time limit without an incumbent leaves feasibility unresolved.
 
-```bash
-conda env create -f environment.yaml
-conda activate dtu46750-group15
-python -m pytest -q
-python main.py --task all
-```
+| Experiment | Command | Main output |
+| --- | --- | --- |
+| §2.1 · Follower LP KKT validation | `python Q2/run_experiment.py follower-kkt` | Log `follower-kkt.log` |
+| §2.1 · Independent stationarity check | `python Q2/run_experiment.py stationarity` | Log `stationarity.log` |
+| §2.3 · C dual prices, response selection and Table 9 | `python Q2/run_experiment.py c-prices` | Log `c-prices.log` |
+| §§2.4–2.5 · R/I outside options for all three cap factors | `python Q2/run_experiment.py outside-options` | Log `outside-options.log` + `results/q2/outside_options/` |
+| §§2.2, 2.4 · DP, Tables 8 and 10 | `python Q2/run_experiment.py dp` | Log `dp.log` |
+| §§2.4–2.5 · Budget balance (BB), Tables 10–11 | `python Q2/run_experiment.py bb` | Log `bb.log` |
+| §2.4 · Fixed transfers on the BB dispatch, Table 10 | `python Q2/run_experiment.py transfer` | Log `transfer.log` |
+| §2.4 · Strict IR at the base cap, Table 10 | `python Q2/run_experiment.py strict-ir` | Log `strict-ir.log` |
+| §2.4 · Strict IR at the relaxed cap | `python Q2/run_experiment.py strict-ir-110` | Log `strict-ir-110.log` |
+| §2.5 · BB at a tighter cap, Table 11 | `python Q2/run_experiment.py bb-090` | Log `bb-090.log` |
+| §2.5 · BB at a wider cap, Table 11 | `python Q2/run_experiment.py bb-110` | Log `bb-110.log` |
+| §2.4 · Lexicographic IR relaxation, Table 10 | `python Q2/run_experiment.py ir-relaxation` | Log `ir-relaxation.log` + `results/q2/solutions/` if feasible |
+| §§2.3, 2.5 · Redraw Figs. 4–6 from the report series | `python Q2/run_experiment.py figures` | Log `figures.log` + `results/q2/figures/` |
+| Fixed-price accounting diagnostic | `python Q2/run_experiment.py accounting` | Log `accounting.log` |
 
-The optimization models are continuous LP/QPs; the battery model has 168
-variables. Verification used the bundled restricted Gurobi license. Keep private license files and keys out of Git.
+### Q3 · Pricing under preference uncertainty
 
-## 3. Commands and experiment locations
+Run the Q1 base case before a fresh Q3 run. `python Q3/experiments.py` runs steps 01–21 in order and took around 9–10 hours on the reference 16-thread laptop. Use `--dry-run` to list the underlying commands. Use `--from N` to resume or `--only N` once the prerequisite outputs exist. Step 19 uses the BB price vector from step 04, and steps 20–21 summarize the solved runs.
 
-| Report item | Command | Numerical experiment function |
-|---|---|---|
-| Q1(e–f), Cases A/B | `python main.py --task 1f` | `q1()` |
-| Q1(e) alias, also both cases | `python main.py --task 1e` | `q1()` |
-| Q2(b), linear comfort | `python main.py --task 2b` | `q2b()` |
-| Q2(c), quadratic comfort | `python main.py --task 2c` | `q2c()` |
-| Q2(d), model comparison | `python main.py --task 2d` | `q2d()` |
-| Q2(e), non-separable extension | `python main.py --task 2e` | `q2e()` |
-| Q3(d), model/validation alias | `python main.py --task 3d` | `q3base()` |
-| Q3(e), daily requirement | `python main.py --task 3e` | `q3base()` |
-| Q3(f), two sensitivity experiments | `python main.py --task 3f` | `q3f()` |
-| Q3(g), battery and terminal alternatives | `python main.py --task 3g` | `q3g()` |
-| Next-day pi calibration alone | `python main.py --task 3g-pi` | `calibrate_pi()` |
-| Q3(g)(v), sizing/volatility/plateaus | `python main.py --task 3g-sensitivity` | `q3g_sensitivity()` |
-| List tasks | `python main.py --list-tasks` | CLI help |
-| Full numerical reproduction + freshly drawn report figures | `python main.py --task all` | all report tasks |
-| Tests | `python -m pytest -q` or `python main.py --task test` | `tests/` |
+| Experiment | Command | Main output |
+| --- | --- | --- |
+| 01 · §§3.1, 3.4 · Scenario generation and checks | `python Q3/experiments.py --only 1` | results/q3/scenarios/ and results/q3/scenario_checks.json |
+| 02 · §3.1 · Fixed-price C and historical DP diagnostics | `python Q3/experiments.py --only 2` | results/q3/E1_baseline_summary.csv and eval_*/ |
+| 03 · §3.1 · Deterministic DP, cap only | `python Q3/experiments.py --only 3` | results/q3/sdp/SDP_E_expected_bb-none/ |
+| 04 · §3.1 · Deterministic DP with BB | `python Q3/experiments.py --only 4` | results/q3/sdp/SDP_E_expected_bb-expectation/ |
+| 05 · §3.2 · Risk-neutral N=5, cap only | `python Q3/experiments.py --only 5` | results/q3/sdp/SDP_E_in5_bb-none/ |
+| 06 · §3.2 · Risk-neutral N=10, cap only | `python Q3/experiments.py --only 6` | results/q3/sdp/SDP_E_in10_bb-none/ |
+| 07 · §3.2 · Risk-neutral N=5 with BB | `python Q3/experiments.py --only 7` | results/q3/sdp/SDP_E_in5_bb-expectation/ |
+| 08 · §3.3 · CVaR N=5 with BB | `python Q3/experiments.py --only 8` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in5_bb-expectation/ |
+| 09 · §§3.3–3.4 · CVaR weight sweep | `python Q3/experiments.py --only 9` | results/q3/sdp/SDP_CVaR_*/ |
+| 10 · §§3.3–3.4 · CVaR confidence-level sweep | `python Q3/experiments.py --only 10` | results/q3/sdp/SDP_CVaR_*/ |
+| 11 · §§3.3–3.4 · Chance-constraint sweep, N=5 | `python Q3/experiments.py --only 11` | results/q3/sdp/SDP_CC_*_in5_*/ |
+| 12 · §§3.3–3.4 · Chance-constraint sweep, N=10 | `python Q3/experiments.py --only 12` | results/q3/sdp/SDP_CC_*_in10_*/ |
+| 13 · §3.2 · Risk-neutral N=10 with BB | `python Q3/experiments.py --only 13` | results/q3/sdp/SDP_E_in10_bb-expectation/ |
+| 14 · §3.3 · CVaR N=10 with BB | `python Q3/experiments.py --only 14` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in10_bb-expectation/ |
+| 15 · §3.4 · Evaluate four recorded N=5 candidate price vectors | `python Q3/experiments.py --only 15` | results/q3/selection_in5_on_in10.csv |
+| 16 · §§3.3–3.4 · Risk-neutral, penalty 3 DKK/kWh | `python Q3/experiments.py --only 16` | results/q3/sdp/SDP_E_pen3_*/ |
+| 17 · §§3.3–3.4 · CVaR, penalty 3 DKK/kWh | `python Q3/experiments.py --only 17` | results/q3/sdp/SDP_CVaR_*pen3_*/ |
+| 18 · §§3.3–3.4 · Chance-constraint sweep, penalty 3 DKK/kWh | `python Q3/experiments.py --only 18` | results/q3/sdp/SDP_CC_*pen3_*/ |
+| 19 · §3.4 · Nested scenario-count study | `python Q3/experiments.py --only 19` | results/q3/nstudy/summary.csv and scenarios/in*.json |
+| 20 · §3.5 and Appendix · Summarize solved runs | `python Q3/experiments.py --only 20` | results/q3/q3_summary.csv |
+| 21 · §3.5 and Appendix · Redraw report figures and deviation table | `python Q3/experiments.py --only 21` | results/q3/figures/ and results/q3/regret_by_deviation.csv |
+| Deterministic evaluator validation at θ = 1 | `python Q3/run_q3.py validate` | results/q3/validation_theta1.json |
+| One-scenario and identical-scenario SDP limits | `python Q3/run_q3.py sdp-validate` | results/q3/validation_sdp.json |
+| Q3 regression tests | `python -m pytest Q3/tests/test_q3.py -q` | Console |
+| Redraw figures from archived report outputs | `python Q3/experiments.py --recorded-figures` | results/q3/recorded_review/figures/ |
 
-The functions above are in `src/experiments.py`. All reuse `src/model.py` rather
-than separate per-question solvers. Theory items remain in the report and are
-checked where appropriate through the scalar oracle, KKT, and edge-case tests.
-
-A single-task run checks its own numerical checkpoints and exports the associated
-newly rendered report images. Its manifest says **partial scope**; it is not a full
-report reproduction. Standalone pi calibration has no numbered figure export.
-
-Additional controls:
-
-```bash
-python main.py --help
-python main.py --task all --output-dir results_review
-python main.py --task all --no-plots
-python main.py --task all --quick --output-dir smoke_results
-```
-
-`--output-dir` is a parent: task folders and `report/` are placed below it.
-`--no-plots` keeps numerical checks but skips figure generation. No extra plotting
-flag is needed: drawing is already enabled by default.
-`--quick` skips dense sizing and plateau searches; its report scope is explicitly
-incomplete and four sizing figures are omitted, so do not use it for the final report. A rerun overwrites
-same-named files; use a separate output parent to retain independent executions.
-
-## 4. Module relationships and execution order
-
-![Scenario loop and report verification](docs/diagrams/execution_order.png)
-
-| Module/folder | Responsibility |
-|---|---|
-| `main.py` | Sole entry point: solve, check, and render report figures by default |
-| `src/data_loader.py` | JSON catalogue/bus/case joining and physical unit conversions |
-| `src/model.py` | Shared LP/QP construction, solving, `Result`, cost and dual extraction |
-| `src/validation.py` | Physical/accounting/KKT checks and independent scalar optimization |
-| `src/experiments.py` | Report parameter lists, comparisons, pi calibration, plateau search |
-| `src/report.py` | Compare solver outputs with report numerical expectations; no picture reads |
-| `src/report_plotting.py` | Generate all numbered report figures from numerical CSV/JSON and capture plotted arrays |
-| `src/plotting.py` | Retained general diagnostic plotting helpers used by the experiment API |
-| `tests/` | Input, mathematical model, experiment, and report integrity tests |
-| `report_reference/contract.json` | Report image names/dimensions, numeric expectations, rounding tolerances, known conflicts |
-| `results/<task>/runs/<scenario>/` | Newly executed numerical run files |
-| `results/report/figures/` | Newly generated PNG/JPG, vector PDF, and `.plot_data.json` files |
-| `results/report/numerical_match.csv` | Report-versus-computed numerical comparisons |
-
-Normal execution is:
-
-1. Load input and define a scenario copy.
-2. Solve the shared LP/QP.
-3. Validate its physical equations, accounting, and optimality.
-4. Save its hourly schedule, metrics, input snapshot, dual rows, and model LP.
-5. Repeat and create the task's numerical summary/manifest.
-6. Compare selected results with the report's checkpoint list.
-7. If comparisons pass, render the associated PNG/JPG/PDF figures with Matplotlib,
-   capture their plotted arrays, and record numerical source-file checksums.
-
-For battery tasks, next-day solves calibrate pi first. Current-day scenarios use
-that same pi. Tests are run explicitly; `--task all` does not implicitly run pytest.
-
-## 5. All 26 report figures
-
-See `docs/FIGURE_MAP.md` for the exact paths. The following groups are included:
-
-- Figures 1–2: Q1 four-panel A/B overviews.
-- Figures 3–4: linear base and response at hours 7, 9, 11, 18.
-- Figures 5–6: quadratic base and four-panel sensitivity, hours 5, 8, 12, 18.
-- Figures 7–8: two-panel model comparison and coefficient responses.
-- Figures 9–11: separate non-separable base, comparison, and timing profiles.
-- Figures 12–13: daily requirement, including signed deviations and two-model flows.
-- Figures 14–17: daily-minimum/cQ summaries and six-panel load comparisons.
-- Figures 18–20: storage dispatch, 2x2 flow/price comparison, signed/absolute deviations.
-- Figures 21–25: capacity, common power, price volatility and conditional scans,
-  including the report's base/saturation marks and line-style explanations.
-- Figure 26: appendix linear/quadratic benchmark.
-
-The 26 images are created by `Figure.savefig()` from current solved data. The
-original report images are not bundled, opened, or copied. Generated-file hashes
-identify the new run; reference hashes are retained only as review metadata, not
-as an output-copy mechanism or a requirement to fabricate historical pixels.
-
-## 6. Mathematical conventions and experiments
-
-Each interval is 1 hour, t=0,...,23. `load`, `pv`, `import`, `export` are interval
-energy in kWh. Battery `charge`/`discharge` are kW, numerically kWh over 1 hour.
-`soc[t]` is end-of-hour internal energy at boundary t+1; initial SOC is boundary 0.
-
-Effective prices are `a=p+import_tariff`, `b=p-export_tariff`.
-Procurement is `C=sum(cPV*PV+a*import-b*export)`.
-
-| Model | Maximized objective |
-|---|---|
-| Q1 | `sum(u*L)-C` |
-| Q2 linear | `-C-cL*sum(abs(L-reference))` |
-| Q2 quadratic / Q3 | `-C-cQ*sum((L-reference)^2)` |
-| Non-separable | quadratic minus `cS*sum((delta[t]+delta[t-1])^2)` |
-| Value battery | selected objective plus `pi*soc[23]` once |
-| Cyclic battery | no terminal credit; impose `soc[23]=initial_SOC` |
-
-The non-separable penalty is the **sum** of adjacent deviations, as stated in
-the report formula. Complete disutility includes local and coupling terms.
-`total_cost=C+D` excludes the terminal credit. Raw battery operating value is an
-objective difference; inventory-adjusted value subtracts `pi*initial_SOC` and
-does not subtract equipment investment or degradation cost.
-
-All variable bounds are explicit rows. Exported `dual_*` columns contain raw
-Gurobi RHS sensitivities Pi. In report notation:
-
-- `lambda=-dual_balance`;
-- lower-bound multiplier = `-Pi`, upper-bound multiplier = `+Pi`;
-- `mu=-Pi(minimum_energy)`;
-- initial inventory sensitivity = `+Pi(storage_balance[0])`;
-- capacity marginal = sum of SOC-upper Pi;
-- common-power marginal = sum of charging-upper plus discharging-upper Pi.
-
-Ties can produce nonunique decisions/duals. Different allocations in equally
-priced battery charging hours do not justify changing model coefficients to
-force an old solver trajectory. Both generated figures and CSVs show the actual newly solved choices. Raw Q1
-duals use the same explicit-row RHS convention as the original code.
-
-Original JSON bytes are checked against `docs/data_hashes.json`. Scenario changes
-use `dataclasses.replace`; the source data files are not rewritten.
-
-- Q2(b): 34 distinct weights, including threshold ±0.001 and exact ties.
-- Q2(c): cQ=0.05,0.1,0.2,0.5,1,2,5,10.
-- Q2(d): low/base/high comparison plus the report's 34 linear and eight quadratic
-  response samples (49 total solves including the Q1 comparison).
-- Q2(e): cS=1; alternating [1,2] repeated 12 times and six-hour low/high blocks.
-- Q3(f): Emin=20,22.765,25,32.34,40,48 at cQ=1; cQ=0.1,0.5,1,2,5,10 at Emin=30.
-- Pi calibration: next-day forecasts, initial 2 kWh, central steps .001/.01/.1;
-  select .01 estimate; free day-2 terminal SOC with zero day-3 reward.
-- Q3 battery: Emin=40, cQ=1, E=4 kWh, Pch=Pdis=1.5 kW, efficiencies .95,
-  initial inventory 2 kWh. Compare value/cyclic/no-daily alternatives.
-- Variability: mean(p)+alpha*(p-mean(p)); alpha=0,.5,1,1.5; calibrated pi fixed.
-- Capacity/power scans retain initial 2 kWh, use right perturbation 1e-4, and
-  locate zero marginal within numerical tolerance. They are conditional scans.
-
-## 7. Integration into your branch
-
-Copy this package into the new code branch as a complete project, including
-`report_reference/contract.json` and `docs/diagrams/`. The former supplies report
-comparison expectations; the latter displays the README structure diagrams. Keep one root Python runner: `main.py`.
-
-Run the full command, inspect `results/report/numerical_match.csv`, then
-commit the source code, tests, README, and report numerical references.
-
-Generated results are not included in this submission ZIP.
-Run `python main.py --task all` to create the `results/` directory
-and reproduce the numerical outputs and figures.
-
-The `results/` directory is ignored by Git by default.
-Do not commit virtual environments, caches, or private license files.
-
-The original course data/starter source is
-https://github.com/lemitri-DTU/template-assignment-1. 
