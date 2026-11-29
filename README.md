@@ -38,7 +38,7 @@ You can also run each script by itself from this folder, in the order of the tab
 | 1 | `base_case.py` | yes | `data/*.json` | `results/base_case/`: comparison table, member costs, manager budget, figures, and `R/`, `I/`, `C/` folders with hourly dispatch, member results, duals and checks |
 | 2 | `main.py --variant all` | yes | `data/*.json` | `results/minimum/`: the same three models run on their own, plus `shares.json` and `summary.json` |
 | 3 | `audit_reference_ties.py` | yes | `data/*.json` | `results/minimum/reference_tie_audit.json`: finds two equally cheap R schedules and shows that their feeder exceedance differs slightly |
-| 4 | `contract_metrics.py` | no | `results/base_case/` | `results/contract_metrics/contract_value_metrics.csv`: six metrics per model (cost, saving vs R, exceedance, peak, hours above cap, C vs I saving) |
+| 4 | `contract_metrics.py` | no | `results/base_case/` | `results/contract_metrics/contract_value_metrics.csv`: metrics per model: cost, saving vs R, C vs I saving, exceedance, peak, hours above cap, DSO revenue, and DSO revenue lost per kWh of exceedance removed |
 | 5 | `sensitivity.py` | yes | `data/*.json`, step 4 CSV | `results/sensitivity/`: sweeps over tariff discount β, cap factor f and penalty α (CSV, thresholds, figures) |
 | 5b | `plot_results.py` | no | `results/sensitivity/sensitivity_metrics.csv` | Redraws the sensitivity figures without solving |
 | 6 | `settlement_analysis.py` | no | `data/*.json`, `results/base_case/` | `results/settlement/`: member bills with dual prices, hourly cash flows, budget balance, individual rationality (IR) and minimum rebates (CSV and JSON tables) |

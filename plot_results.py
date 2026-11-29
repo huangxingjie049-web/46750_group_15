@@ -20,7 +20,8 @@ PANELS=[('J','(a) Total community cost','Total cost (DKK)'),
 
 def plot():
     rows=list(csv.DictReader((ROOT/'sensitivity_metrics.csv').open(encoding='utf-8')))
-    alpha_min = min(float(row['value']) for row in rows if row['parameter'] == 'alpha')
+    # The penalty sweep starts at 0.5 DKK/kWh; it must exceed (1-beta)*tau_imp = 0.125.
+    alpha_min = 0.5
     thresholds=json.loads((ROOT/'thresholds.json').read_text(encoding='utf-8'))
     for p in ['beta','f','alpha']:
         panels = PANELS[:3] if p == 'beta' else PANELS

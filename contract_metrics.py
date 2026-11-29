@@ -76,6 +76,9 @@ def main():
             "feeder_exceedance_kWh": fsum(exceedance),
             "peak_import_kW": max(imports.values()),
             "hours_above_cap": sum(value > TOL for value in exceedance),
+            # DSO revenue = grid tariffs + exceedance penalties paid at the meters.
+            "DSO_revenue_DKK": float(saved["tariff_cost_DKK"]) + float(saved["penalty_DKK"]),
+            "DSO_revenue_forgone_per_kWh_removed": None,
         }
         for key in ("gain_vs_R_DKK", "feeder_exceedance_kWh",
                     "peak_import_kW", "hours_above_cap"):
@@ -83,13 +86,24 @@ def main():
                 raise ValueError(f"{variant}: {key} disagrees with the saved base case")
         rows.append(row)
 
+    # Eq. (27): DSO revenue given up per kWh of feeder exceedance removed vs R.
+    reference = rows[0]
+    for row in rows[1:]:
+        removed = reference["feeder_exceedance_kWh"] - row["feeder_exceedance_kWh"]
+        if removed > TOL:
+            row["DSO_revenue_forgone_per_kWh_removed"] = (
+                reference["DSO_revenue_DKK"] - row["DSO_revenue_DKK"]) / removed
+
     output = ROOT / "results" / "contract_metrics" / "contract_value_metrics.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Verified six contract-value metrics for R, I and C. Saved {output}")
+    for row in rows[1:]:
+        print(f"{row['variant']}: DSO revenue {row['DSO_revenue_DKK']:.2f} DKK, "
+              f"forgone {row['DSO_revenue_forgone_per_kWh_removed']:.3f} DKK/kWh removed")
+    print(f"Verified contract-value metrics for R, I and C. Saved {output}")
 
 
 if __name__ == "__main__":
