@@ -41,13 +41,11 @@ You can also run each script by itself from this folder, in the order of the tab
 | 4 | `contract_metrics.py` | no | `results/base_case/` | `results/contract_metrics/contract_value_metrics.csv`: six metrics per model (cost, saving vs R, exceedance, peak, hours above cap, C vs I saving) |
 | 5 | `sensitivity.py` | yes | `data/*.json`, step 4 CSV | `results/sensitivity/`: sweeps over tariff discount β, cap factor f and penalty α (CSV, thresholds, figures) |
 | 5b | `plot_results.py` | no | `results/sensitivity/sensitivity_metrics.csv` | Redraws the sensitivity figures without solving |
-| 6 | `settlement_analysis.py` | no | `data/*.json`, `results/base_case/` | `results/settlement/`: member bills with dual prices, hourly cash flows, budget balance, individual rationality (IR), minimum rebates, and the LaTeX text of Section 1.5 |
-| 7 | `build_conclusions.py` | no | `results/base_case/`, `results/sensitivity/`, `results/settlement/` | `results/conclusions/`: checked numbers and the LaTeX text of Section 1.6 |
+| 6 | `settlement_analysis.py` | no | `data/*.json`, `results/base_case/` | `results/settlement/`: member bills with dual prices, hourly cash flows, budget balance, individual rationality (IR) and minimum rebates (CSV and JSON tables) |
 
 Other files:
 
 - `consistency_checks.py` – extra model checks, used by `base_case.py`.
-- `section_1_5_template.tex`, `section_1_6_template.tex` – text templates filled in by steps 6 and 7.
 - `Assignment2_Q1_base_case.ipynb` – notebook that runs the base case and shows the tables and figures. Open it in this folder. `build_notebook.py` rebuilds it.
 - `python base_case.py --plots-only` redraws the base-case figures from saved results.
 

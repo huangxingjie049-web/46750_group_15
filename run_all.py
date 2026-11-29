@@ -19,7 +19,6 @@ POST_STEPS = [
     ["contract_metrics.py"],
     ["sensitivity.py"],               # needs Gurobi; replaced by plot_results.py with --no-solve
     ["settlement_analysis.py"],
-    ["build_conclusions.py"],
 ]
 
 

@@ -3,7 +3,7 @@
 Run: python settlement_analysis.py
 Reads the saved R, I and C base-case dispatch and duals from the model
 used in Sections 1.1--1.4. Reconstructs costs, checks price and budget
-identities, and generates the seven-paragraph Overleaf section.
+identities, and saves the settlement tables as CSV and JSON.
 Requires Python 3.10 or later and the standard library only.
 """
 
@@ -11,7 +11,6 @@ import argparse
 import os
 import csv
 import json
-import re
 from math import isclose
 from pathlib import Path
 from statistics import mean
@@ -287,73 +286,6 @@ def redistribution(individual, budget, objectives):
     return records, totals
 
 
-def overleaf_section(asset_groups, slope_groups, budget, redistribution_summary, objectives, hourly):
-    """Insert computed values into the seven-paragraph LaTeX template."""
-    def ir_row(name, group):
-        size = group["member_count"]
-        return (f"{name} & {group['mean_gain_vs_R_DKK']:+.3f} & "
-                f"{group['IR_vs_R_count']}/{size} & {group['mean_gain_vs_I_DKK']:+.3f} & "
-                f"{group['IR_vs_I_count']}/{size} & "
-                f"{group['IR_vs_best_alternative_count']}/{size} " + r"\\")
-
-    asset_rows = "\n".join(
-        ir_row("Load only" if group["group"] == "Load" else group["group"], group)
-        for group in asset_groups
-    )
-    slope_rows = "\n".join(
-        ir_row(f"$c^L={group['group']:.2f}$", group) for group in slope_groups
-    )
-    decomposition_rows = "\n".join(
-        f"{group['group']:.2f} & {group['net_bill_increase_C_minus_I_DKK']:+.3f} & "
-        f"{group['deviation_cost_saving_I_minus_C_DKK']:+.3f} & "
-        f"{group['pv_cost_saving_I_minus_C_DKK']:+.3f} & "
-        f"{group['mean_gain_vs_I_DKK']:+.3f} " + r"\\"
-        for group in slope_groups
-    )
-    battery = next(group for group in asset_groups if group["group"] == "Load + battery")
-    pv_battery = next(group for group in asset_groups if group["group"] == "Load + PV + battery")
-    by_hour = {row["hour"]: row for row in hourly}
-    values = {
-        "ASSET_ROWS": asset_rows,
-        "SLOPE_ROWS": slope_rows,
-        "DECOMPOSITION_ROWS": decomposition_rows,
-        "JC": f"{objectives['C']:.3f}",
-        "JR": f"{objectives['R']:.3f}",
-        "SAVING": f"{objectives['R'] - objectives['C']:.2f}",
-        "RECEIPTS": f"{budget['member_net_payments_DKK']:.3f}",
-        "EXTERNAL_COST": f"{budget['external_net_cost_DKK']:.3f}",
-        "SURPLUS": f"{budget['manager_surplus_DKK']:.3f}",
-        "MEMBER_COST_SUM_EXACT": f"{objectives['C'] + budget['manager_surplus_DKK']:.6f}",
-        "SURPLUS_EXACT": f"{budget['manager_surplus_DKK']:.6f}",
-        "JC_EXACT": f"{objectives['C']:.6f}",
-        "REBATE_R": f"{redistribution_summary['minimum_total_rebate_vs_R_DKK']:.2f}",
-        "REBATE_BEST": f"{redistribution_summary['minimum_total_rebate_vs_best_DKK']:.2f}",
-        "BATTERY_BILL_INCREASE": f"{battery['net_bill_increase_C_minus_I_DKK']:.3f}",
-        "BATTERY_DEVIATION_SAVING": f"{battery['deviation_cost_saving_I_minus_C_DKK']:.3f}",
-        "BATTERY_TOTAL_INCREASE": f"{-battery['mean_gain_vs_I_DKK']:.3f}",
-        "PV_BATTERY_SALES_INCREASE": f"{pv_battery['sale_revenue_increase_C_minus_I_DKK']:.2f}",
-        "PV_BATTERY_GAIN": f"{pv_battery['mean_gain_vs_I_DKK']:.2f}",
-        "PRICE_17": f"{by_hour[17]['internal_price_DKK_per_kWh']:.3f}",
-        "IMPORT_PRICE_11": f"{by_hour[11]['within_cap_import_price_DKK_per_kWh']:.3f}",
-        "CAP_MULTIPLIER_11": f"{by_hour[11]['capacity_dual_DKK_per_kW']:.3f}",
-        "PRICE_11": f"{by_hour[11]['internal_price_DKK_per_kWh']:.3f}",
-        "RENT_11": f"{by_hour[11]['capacity_rent_DKK']:.3f}",
-        "POSITIVE_CAP_HOURS": str(budget["positive_capacity_multiplier_hours"]),
-        "IR_R": str(budget["IR_vs_R_count"]),
-        "IR_I": str(budget["IR_vs_I_count"]),
-        "IR_BEST": str(budget["IR_vs_best_alternative_count"]),
-    }
-    section = (ROOT / "section_1_5_template.tex").read_text(encoding="utf-8")
-    for key, value in values.items():
-        section = section.replace("@@" + key + "@@", value)
-    missing = re.findall(r"@@[A-Z_]+@@", section)
-    if missing:
-        raise ValueError(f"Unfilled LaTeX values: {missing}")
-    if section.count(r"\paragraph{") != 7:
-        raise ValueError("Section 1.5 must contain exactly seven paragraphs")
-    return section
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, default=MODEL_DIR,
@@ -438,7 +370,6 @@ def main():
             for record in member_hourly if record["member"] == row["member"]
         )
     rebate_rows, rebate_summary = redistribution(individual, budget, objectives)
-    section = overleaf_section(groups, slope_groups, budget, rebate_summary, objectives, hourly)
 
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -466,7 +397,6 @@ def main():
         "all_accounting_and_price_checks_passed": True,
     }
     (out / "validation_summary.json").write_text(json.dumps(validation, indent=2) + "\n", encoding="utf-8")
-    (out / "q1_section_1_5.tex").write_text(section, encoding="utf-8")
 
     print(f"Manager surplus: {budget['manager_surplus_DKK']:.3f} DKK/day")
     for model in BENCHMARKS:
