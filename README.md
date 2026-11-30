@@ -85,23 +85,29 @@ Run the base case before computing metrics or settlement, and compute the metric
 
 ### Q2 · Uniform dynamic pricing
 
-All commands write a log to `results/q2/logs/` and keep the console output. The C-price check and feeder figure read `results/q1/base_case/C/`. Regenerate outside options after changing Q1 inputs. Manager runs use a 180-second limit and a 2% MIP-gap target. IR relaxation uses a 300-second limit and prioritizes total IR slack before social cost. A time limit without an incumbent leaves feasibility unresolved.
+All commands write a log to `results/q2/logs/`. The C price check and feeder figure read `results/q1/case_C/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing, and regenerate them after changing Q1 inputs. The supported capacity factors are 0.90, 1.00, 1.02, 1.04, 1.05 and 1.10. Manager runs use a 180-second time limit and a 2% MIP-gap target. IR relaxation uses a 300-second limit and prioritizes total IR slack before social cost. A time limit without an incumbent leaves feasibility unresolved. See [Q2](Q2/README.md) for the recorded numerical results.
 
 | Experiment | Command | Main output |
 | --- | --- | --- |
 | §2.1 · Follower LP KKT validation | `python Q2/run_experiment.py follower-kkt` | Log `follower-kkt.log` |
 | §2.1 · Independent stationarity check | `python Q2/run_experiment.py stationarity` | Log `stationarity.log` |
-| §2.3 · C dual prices, response selection and Table 9 | `python Q2/run_experiment.py c-prices` | Log `c-prices.log` |
-| §§2.4–2.5 · R/I outside options for all three cap factors | `python Q2/run_experiment.py outside-options` | Log `outside-options.log` + `results/q2/outside_options/` |
-| §§2.2, 2.4 · DP, Tables 8 and 10 | `python Q2/run_experiment.py dp` | Log `dp.log` |
-| §§2.4–2.5 · Budget balance (BB), Tables 10–11 | `python Q2/run_experiment.py bb` | Log `bb.log` |
-| §2.4 · Fixed transfers on the BB dispatch, Table 10 | `python Q2/run_experiment.py transfer` | Log `transfer.log` |
-| §2.4 · Strict IR at the base cap, Table 10 | `python Q2/run_experiment.py strict-ir` | Log `strict-ir.log` |
-| §2.4 · Strict IR at the relaxed cap | `python Q2/run_experiment.py strict-ir-110` | Log `strict-ir-110.log` |
-| §2.5 · BB at a tighter cap, Table 11 | `python Q2/run_experiment.py bb-090` | Log `bb-090.log` |
-| §2.5 · BB at a wider cap, Table 11 | `python Q2/run_experiment.py bb-110` | Log `bb-110.log` |
-| §2.4 · Lexicographic IR relaxation, Table 10 | `python Q2/run_experiment.py ir-relaxation` | Log `ir-relaxation.log` + `results/q2/solutions/` if feasible |
-| §§2.3, 2.5 · Redraw Figs. 4–6 from the report series | `python Q2/run_experiment.py figures` | Log `figures.log` + `results/q2/figures/` |
+| §2.3 · C dual prices and response selection | `python Q2/run_experiment.py c-prices` | Log `c-prices.log` |
+| §§2.4–2.5 · R/I outside options for all six cap factors | `python Q2/run_experiment.py outside-options` | Log `outside-options.log` + `results/q2/outside_options/` |
+| §§2.2, 2.4 · DP at the base cap | `python Q2/run_experiment.py dp` | Log `dp.log` |
+| §§2.4–2.5 · Budget balance at the base cap | `python Q2/run_experiment.py bb` | Log `bb.log` |
+| §2.4 · Fixed transfers on the base-cap BB dispatch | `python Q2/run_experiment.py transfer` | Log `transfer.log` |
+| §2.4 · Strict IR at the base cap | `python Q2/run_experiment.py strict-ir` | Log `strict-ir.log` |
+| §2.5 · Strict IR at 110% capacity | `python Q2/run_experiment.py strict-ir-110` | Log `strict-ir-110.log` |
+| §2.5 · BB at 90% capacity | `python Q2/run_experiment.py bb-090` | Log `bb-090.log` |
+| §2.5 · BB at 102% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.02 > results/q2/logs/q2_bb_cap_1p02.log 2>&1` | Log `q2_bb_cap_1p02.log` |
+| §2.5 · BB at 104% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.04 > results/q2/logs/q2_bb_cap_1p04.log 2>&1` | Log `q2_bb_cap_1p04.log` |
+| §2.5 · BB at 105% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.05 > results/q2/logs/q2_bb_cap_1p05.log 2>&1` | Log `q2_bb_cap_1p05.log` |
+| §2.5 · BB at 110% capacity | `python Q2/run_experiment.py bb-110` | Log `bb-110.log` |
+| §2.5 · Strict IR at 102% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.02 > results/q2/logs/q2_strict_ir_cap_1p02.log 2>&1` | Log `q2_strict_ir_cap_1p02.log` |
+| §2.5 · Strict IR at 104% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.04 > results/q2/logs/q2_strict_ir_cap_1p04.log 2>&1` | Log `q2_strict_ir_cap_1p04.log` |
+| §2.5 · Strict IR at 105% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.05 > results/q2/logs/q2_strict_ir_cap_1p05.log 2>&1` | Log `q2_strict_ir_cap_1p05.log` |
+| §2.4 · Lexicographic IR relaxation | `python Q2/run_experiment.py ir-relaxation` | Log `ir-relaxation.log` + `results/q2/solutions/` if feasible |
+| §§2.3, 2.5 · Redraw figures from the plotting script's input series | `python Q2/run_experiment.py figures` | Log `figures.log` + `results/q2/figures/` |
 | Fixed-price accounting diagnostic | `python Q2/run_experiment.py accounting` | Log `accounting.log` |
 
 ### Q3 · Pricing under preference uncertainty
