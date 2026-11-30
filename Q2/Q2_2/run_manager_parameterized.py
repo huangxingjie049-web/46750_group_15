@@ -45,7 +45,7 @@ def load_solution_start(model, filename):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("DP", "BB", "STRICT_IR", "TRANSFER"), default=MODE)
-    parser.add_argument("--cap", type=float, choices=(0.90, 1.00, 1.10), default=CAP_MULTIPLIER)
+    parser.add_argument("--cap", type=float, choices=(0.90, 1.00, 1.02, 1.04, 1.05, 1.10), default=CAP_MULTIPLIER)
     args = parser.parse_args()
     mode = args.mode
     cap_multiplier = args.cap
@@ -259,8 +259,17 @@ def main():
     print(f"IR violators BEFORE transfer: {len(violators)} {violators}")
     print(f"Total compensation required: {deficit:.6f} DKK")
     print(f"Available positive gains: {gains:.6f} DKK")
+    print("\n=== MEMBER-LEVEL IR RESULTS BEFORE TRANSFERS ===")
+    print(f"{'Member':<10} {'IR margin (DKK)':>18} {'IR shortfall (DKK)':>20}")
 
-    print(f"Total member saving relative to R (before transfer): {sum(margins.values()):.6f} DKK")
+    for member_id, margin in margins.items():
+        shortfall = max(0.0, -margin)
+        print(f"{member_id:<10} {margin:>18.6f} {shortfall:>20.6f}")
+
+    print(
+        "Total member saving relative to best R/I outside options "
+        f"(before transfer): {sum(margins.values()):.6f} DKK"
+    )
 
 
     if mode == "STRICT_IR":

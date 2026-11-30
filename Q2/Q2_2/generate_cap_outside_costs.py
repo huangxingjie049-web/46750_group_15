@@ -72,7 +72,7 @@ def main():
         sum(r_costs.values()) - reference.metrics["total_cost_DKK"]
     ) < 1e-5
 
-    for multiplier in [0.90, 1.00, 1.10]:
+    for multiplier in [0.90, 1.00, 1.02, 1.04, 1.05, 1.10]:
         scaled_caps = [
             multiplier * float(cap)
             for cap in data.contract["capacity_limit_kW"]
