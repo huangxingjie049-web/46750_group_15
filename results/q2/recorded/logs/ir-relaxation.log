@@ -1,0 +1,314 @@
+python Q2/Q2_2/run_manager_ir_relaxation.py
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+Set parameter OutputFlag to value 1
+Set parameter MIPGap to value 0.02
+Set parameter MIPGapAbs to value 1e-05
+Set parameter TimeLimit to value 300
+Set parameter MIPFocus to value 1
+Set parameter Heuristics to value 0.5
+
+No saved IR relaxation solution found.
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 10.0 (19045.2))
+
+CPU model: AMD Ryzen 7 4800H with Radeon Graphics, instruction set [SSE2|AVX|AVX2]
+Thread count: 8 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  300
+MIPGap  0.02
+MIPGapAbs  1e-05
+Heuristics  0.5
+MIPFocus  1
+
+Optimize a model with 4529 rows, 8104 columns and 17992 nonzeros (Min)
+Model fingerprint: 0xfef6e0bf
+Model has 16 linear objective coefficients
+Model has 3480 SOS constraints
+Model has 96 simple general constraints
+  96 INDICATOR
+Variable types: 8056 continuous, 48 integer (48 binary)
+Coefficient statistics:
+  Matrix range     [5e-02, 2e+01]
+  Objective range  [1e-01, 1e+01]
+  Bounds range     [1e+00, 1e+01]
+  RHS range        [5e-02, 3e+01]
+  GenCon rhs range [9e+00, 9e+00]
+  GenCon coe range [1e+00, 1e+00]
+
+
+---------------------------------------------------------------------------
+Multi-objectives: starting optimization (min) with 2 objectives... 
+---------------------------------------------------------------------------
+
+Multi-objectives: applying initial presolve...
+---------------------------------------------------------------------------
+
+Presolve removed 1092 rows and 1460 columns
+Presolve time: 0.03s
+Presolved: 3437 rows, 6644 columns, 15244 nonzeros
+---------------------------------------------------------------------------
+
+Multi-objectives: optimize objective 1 (min_total_IR_slack) ...
+---------------------------------------------------------------------------
+
+Presolve removed 208 rows and 472 columns
+Presolve time: 0.03s
+Presolved: 3229 rows, 6172 columns, 14778 nonzeros
+Presolved model has 2920 SOS constraint(s)
+Variable types: 6126 continuous, 46 integer (46 binary)
+
+Root relaxation: objective 0.000000e+00, 3029 iterations, 0.27 seconds (0.17 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0  225          -    0.00000      -     -    0s
+     0     0    0.00000    0  225          -    0.00000      -     -    1s
+     0     2    0.00000    0  225          -    0.00000      -     -   10s
+   101   355    0.00000    6  317          -    0.00000      -  91.0   16s
+  1039  1054    0.00000    7  295          -    0.00000      -  80.0   22s
+  1345  1534    0.00000    7  280          -    0.00000      -  73.6   26s
+  1971  1935    1.34236   35  269          -    0.00000      -  68.0   30s
+  3290  2818   16.68484  189  134          -    0.00000      -  67.1   36s
+  3823  3163   20.92993  244  143          -    0.00000      -  67.2   41s
+  4565  3373    0.02318   65    6          -    0.00000      -  70.1   46s
+  4569  3376   16.90553  136    6          -    0.00000      -  70.0   93s
+  4616  3531    0.00000   19  209          -    0.00000      -  71.9   96s
+  4809  3667    0.00000   24  171          -    0.00000      -  78.5  103s
+  4939  3817    0.00000   30  276          -    0.00000      -  85.6  108s
+  5132  3768   49.68375   35  331          -    0.00000      -  99.4  118s
+  5148  3779    0.00000   35  314          -    0.00000      -   102  130s
+  5164  3804    0.00000   36  328          -    0.00000      -   104  142s
+  5194  3924   47.86245   36  277          -    0.00000      -   109  156s
+  5326  4481    0.00000   37  414          -    0.00000      -   121  172s
+  5947  5135    0.00000   37  323          -    0.00000      -   146  187s
+  6860  5742   62.22924   38  298          -    0.00000      -   163  201s
+  7828  5839    0.00000   38  400          -    0.00000      -   165  216s
+  8267  5835    0.00000   39  385          -    0.00000      -   167  235s
+  8414  5833   65.61992   39  315          -    0.00000      -   171  253s
+H 8422  5192                      76.3738434    0.00000   100%   171  253s
+  8463  6235   64.49445   40  335   76.37384    0.00000   100%   171  267s
+H 8474  6052                      74.1647577    0.00000   100%   172  267s
+H 8504  5870                      73.1411212    0.00000   100%   173  267s
+H 8567  5514                      64.5141868    0.00000   100%   175  267s
+H 9316  5070                      64.0113775    0.00000   100%   176  267s
+  9862  5143     cutoff   55        64.01138    0.00000   100%   179  279s
+H10028  4605                      51.7236930    0.00000   100%   184  279s
+H10439  4186                      49.4120628    0.00000   100%   193  279s
+ 10542  4540    0.00000   42  348   49.41206    0.00000   100%   199  291s
+H10551  4420                      49.3282878    0.00000   100%   200  291s
+H10585  3955                      43.1222140    0.00000   100%   203  291s
+H11102  3830                      43.0275870    0.00000   100%   217  291s
+ 11193  3919    0.00000   46  378   43.02759    0.00000   100%   219  300s
+H11209  3919                      43.0141368    0.00000   100%   219  300s
+H11225  3919                      42.9887370    0.00000   100%   220  300s
+
+Cutting planes:
+  Learned: 167
+  Gomory: 1
+  MIR: 3
+  Flow cover: 6
+  Relax-and-lift: 1
+
+Explored 11328 nodes (2496957 simplex iterations) in 300.23 seconds (129.98 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 10: 42.9887 43.0141 43.0276 ... 73.1411
+
+Time limit reached
+Best objective 4.298873696903e+01, best bound 0.000000000000e+00, gap 100.0000%
+
+---------------------------------------------------------------------------
+Multi-objectives: stopped in 300.25 seconds (129.98 work units), solution count 10
+Time limit reached
+
+
+MULTI-OBJECTIVE SOLVER STATUS
+--------------------------------------------------
+Status: 9
+Runtime: 300.35 seconds
+Total IR slack (feasible): 42.98873697 DKK
+Community social cost (feasible): 413.60339280 DKK
+
+Objective priority:
+1. Minimize total individual IR slack
+2. Minimize community social cost
+Stopped at time limit with a feasible solution.
+
+IR RELAXATION MANAGER + KKT TEST
+=================================================================
+Independent follower dispatch cost: 1700.00891316
+Total individual IR slack: 42.98873697 DKK
+
+KKT MANAGER COST BREAKDOWN
+-----------------------------------------------------------------
+Physical cost: 178.79290000000015
+Energy cost: 156.86978954293627
+Grid tariff: 24.240703254847652
+DSO penalty: 53.69999999999886
+External cost: 234.81049279778298
+Peak import: 13.599999999999968
+Total excess: 5.369999999999886
+Maximum capacity excess error: 6.661e-16 kW
+
+=== SIMULTANEOUS IMPORT / EXPORT CHECK ===
+Hours with simultaneous import and export: []
+
+DP + BB VALIDATION
+============================================================
+Internal revenue (direct): 234.81049280
+Internal revenue (linear): 234.81049280
+External payment:          234.81049280
+BB residual:               -1.421e-13
+Linearization error:       2.473e-12
+Community total cost:      413.60339280
+Total IR slack (feasible): 42.98873697 DKK
+Multi-objective bounds and gaps: see Gurobi solver log
+
+DP + BB CHECKS PASSED
+
+Max member optimality gap: 5.613287612504791e-13
+
+DP PRICE OPTIMIZATION TEST PASSED
+==================================================
+Hour 00: x=  1.41000 p=  1.100 import=   9.3611
+Hour 01: x=  1.41000 p=  1.050 import=   9.3900
+Hour 02: x=  1.41000 p=  1.000 import=   9.3900
+Hour 03: x=  1.41000 p=  0.900 import=   9.3900
+Hour 04: x=  1.41000 p=  0.850 import=   9.3900
+Hour 05: x=  1.41000 p=  1.010 import=   9.3900
+Hour 06: x=  1.41000 p=  1.050 import=   9.3900
+Hour 07: x=  1.41000 p=  1.200 import=   9.3900
+Hour 08: x=  1.91000 p=  1.400 import=   9.3900
+Hour 09: x=  2.41000 p=  1.600 import=   9.3900
+Hour 10: x=  2.41000 p=  1.500 import=   9.7600
+Hour 11: x=  2.41000 p=  1.100 import=  13.6000
+Hour 12: x=  2.41000 p=  1.050 import=   9.3900
+Hour 13: x=  2.41000 p=  1.000 import=  10.1800
+Hour 14: x=  2.41000 p=  0.950 import=   9.3900
+Hour 15: x=  1.41000 p=  1.000 import=   9.3900
+Hour 16: x=  1.41000 p=  1.200 import=   9.3900
+Hour 17: x=  1.41000 p=  1.500 import=   8.6400
+Hour 18: x=  1.41000 p=  2.100 import=   0.0000
+Hour 19: x=  1.56233 p=  2.500 import=   0.0000
+Hour 20: x= 10.74786 p=  2.200 import=   0.0000
+Hour 21: x=  1.56233 p=  1.800 import=   0.0000
+Hour 22: x=  1.41000 p=  1.400 import=   2.4211
+Hour 23: x=  1.41000 p=  1.200 import=   6.0000
+
+PRICE BOUND CHECK
+Hours at lower price bound: []
+Hours at upper price bound: []
+
+COMPARISON WITH Q1 CENTRAL DISPATCH
+Q1 C cost:            372.162434 DKK
+Community social cost:  413.603393 DKK
+Community cost - C:   41.440959 DKK
+Total IR slack:    42.988737 DKK
+
+IR RELAXATION MANAGER KKT TEST PASSED
+
+DP BUDGET BALANCE CHECK
+==================================================
+Internal revenue: 234.810493 DKK
+External payment: 234.810493 DKK
+Budget surplus:   -0.000000 DKK
+
+IR DIAGNOSTIC FOR DP+BB SOLUTION
+===========================================================================
+Member      Q1 R/I cost   DP+BB cost    IR margin
+C1            26.699200    32.114700    -5.415500
+C1_PV         23.751800    23.585455     0.166345
+C1_B          21.679623    23.614969    -1.935346
+C1_PVB        22.471660    15.085724     7.385936
+C2            27.085200    35.114700    -8.029500
+C2_PV         24.108000    26.585455    -2.477455
+C2_B          24.099592    26.614969    -2.515377
+C2_PVB        22.846879    18.085724     4.761155
+C3            27.100200    35.114700    -8.014500
+C3_PV         24.108000    26.585455    -2.477455
+C3_B          25.799145    26.614969    -0.815825
+C3_PVB        22.846879    18.085724     4.761155
+C4            27.100200    35.114700    -8.014500
+C4_PV         24.108000    26.585455    -2.477455
+C4_B          25.799145    26.614969    -0.815825
+C4_PVB        22.846879    18.085724     4.761155
+---------------------------------------------------------------------------
+Violating members: ['C1', 'C1_B', 'C2', 'C2_PV', 'C2_B', 'C3', 'C3_PV', 'C3_B', 'C4', 'C4_PV', 'C4_B']
+Number violating: 11
+Total IR violation: 42.988737
+
+IR DIAGNOSTIC COMPLETED
+
+IR RELAXATION RESULTS
+=======================================================
+Solver status: 9
+Total IR slack (feasible): 42.98873697 DKK
+Community social cost: 413.60339280 DKK
+
+INDIVIDUAL IR SLACK RESULTS
+-------------------------------------------------------
+C1         Slack = 5.415500 DKK
+C1_PV      Slack = 0.000000 DKK
+C1_B       Slack = 1.935346 DKK
+C1_PVB     Slack = 0.000000 DKK
+C2         Slack = 8.029500 DKK
+C2_PV      Slack = 2.477455 DKK
+C2_B       Slack = 2.515377 DKK
+C2_PVB     Slack = 0.000000 DKK
+C3         Slack = 8.014500 DKK
+C3_PV      Slack = 2.477455 DKK
+C3_B       Slack = 0.815825 DKK
+C3_PVB     Slack = 0.000000 DKK
+C4         Slack = 8.014500 DKK
+C4_PV      Slack = 2.477455 DKK
+C4_B       Slack = 0.815825 DKK
+C4_PVB     Slack = 0.000000 DKK
+
+=== IR SLACK CONSISTENCY CHECK ===
+C1         Actual violation = 5.415500, Slack = 5.415500, Difference = 5.755e-13
+C1_PV      Actual violation = 0.000000, Slack = 0.000000, Difference = 0.000e+00
+C1_B       Actual violation = 1.935346, Slack = 1.935346, Difference = 3.908e-13
+C1_PVB     Actual violation = 0.000000, Slack = 0.000000, Difference = 0.000e+00
+C2         Actual violation = 8.029500, Slack = 8.029500, Difference = 9.308e-13
+C2_PV      Actual violation = 2.477455, Slack = 2.477455, Difference = 1.990e-13
+C2_B       Actual violation = 2.515377, Slack = 2.515377, Difference = 6.235e-13
+C2_PVB     Actual violation = 0.000000, Slack = 0.000000, Difference = 0.000e+00
+C3         Actual violation = 8.014500, Slack = 8.014500, Difference = 6.324e-13
+C3_PV      Actual violation = 2.477455, Slack = 2.477455, Difference = 2.384e-12
+C3_B       Actual violation = 0.815825, Slack = 0.815825, Difference = 1.500e-12
+C3_PVB     Actual violation = 0.000000, Slack = 0.000000, Difference = 0.000e+00
+C4         Actual violation = 8.014500, Slack = 8.014500, Difference = 1.808e-12
+C4_PV      Actual violation = 2.477455, Slack = 2.477455, Difference = 1.949e-12
+C4_B       Actual violation = 0.815825, Slack = 0.815825, Difference = 3.995e-12
+C4_PVB     Actual violation = 0.000000, Slack = 0.000000, Difference = 0.000e+00
+Total actual IR violation: 42.98873697 DKK
+Total model IR slack: 42.98873697 DKK
+Maximum slack difference: 3.995e-12 DKK
+Community social cost: 413.60339280 DKK
+
+Individual IR margins:
+C1            -5.415500
+C1_PV          0.166345
+C1_B          -1.935346
+C1_PVB         7.385936
+C2            -8.029500
+C2_PV         -2.477455
+C2_B          -2.515377
+C2_PVB         4.761155
+C3            -8.014500
+C3_PV         -2.477455
+C3_B          -0.815825
+C3_PVB         4.761155
+C4            -8.014500
+C4_PV         -2.477455
+C4_B          -0.815825
+C4_PVB         4.761155
+
+IR RELAXATION CHECK COMPLETED
+
+IR relaxation solution saved:
+D:\2026fall\optimization\assignment 2\final\46750_group_15\results\q2\solutions\ir_relax_RI_Q1new.sol
+Exit status: 0
