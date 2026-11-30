@@ -1,0 +1,121 @@
+python Q2/Q2_2/check_q2_step3_c_prices.py
+
+=== Q2 STEP 3: Q1 C DUAL-PRICE FOLLOWER TEST ===
+Q1 C prices: D:\2026fall\optimization\assignment 2\final\46750_group_15\results\q1\base_case\C\hourly.csv
+Q1 C dispatch: D:\2026fall\optimization\assignment 2\final\46750_group_15\results\q1\base_case\C\members.csv
+
+Member       C private cost   Follower minimum     Difference    Max net diff
+-------------------------------------------------------------------------------------
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+C1               40.259750          40.259750      0.000e+00      1.000000
+C1_PV            21.626705          21.626705     -3.553e-15      1.630000
+C1_B             34.856286          34.856286      7.105e-15      1.750000
+C1_PVB           16.223241          16.223241     -7.105e-15      2.380000
+C2               43.265150          43.265150      0.000e+00      1.000000
+C2_PV            24.632105          24.632105      3.553e-15      1.000000
+C2_B             37.861686          37.861686      1.421e-14      1.750000
+C2_PVB           19.228641          19.228641      0.000e+00      1.380000
+C3               48.265150          48.265150      0.000e+00      1.000000
+C3_PV            29.632105          29.632105      3.553e-15      1.000000
+C3_B             42.861686          42.861686      7.105e-15      1.750000
+C3_PVB           24.228641          24.228641     -1.066e-14      1.594211
+C4               50.265150          50.265150      0.000e+00      1.000000
+C4_PV            31.632105          31.632105      3.553e-15      1.000000
+C4_B             44.861686          44.861686     -7.105e-15      0.894211
+C4_PVB           26.228641          26.228641     -1.066e-14      1.380000
+
+=== STEP 3 SUMMARY ===
+Members checked: 16
+Members where C dispatch is NOT follower-optimal: 0
+Members with different independent LP dispatch: 16
+Sum of C private costs: 535.92872947 DKK
+Sum of follower minimum costs: 535.92872947 DKK
+Total C-minus-minimum gap: -1.137e-13 DKK
+
+Different net-import hours:
+C1: [0, 2, 4, 7, 23]
+C1_PV: [0, 2, 4, 7]
+C1_B: [0, 3, 5, 6, 7, 8, 9, 10, 12, 16, 20]
+C1_PVB: [0, 2, 3, 5, 7, 10, 12, 13, 15, 16, 20]
+C2: [4, 6, 7, 14]
+C2_PV: [4, 5, 6, 7, 14]
+C2_B: [0, 1, 3, 5, 6, 7, 10, 12, 13, 14, 16, 20]
+C2_PVB: [0, 1, 3, 5, 6, 7, 9, 10, 12, 13, 16, 20]
+C3: [0, 1, 2, 4, 6, 9, 10, 12, 13, 23]
+C3_PV: [0, 1, 2, 5, 6, 7, 9, 10, 12, 13, 23]
+C3_B: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 16, 20]
+C3_PVB: [0, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 16, 20]
+C4: [2, 11]
+C4_PV: [2, 5, 7, 11]
+C4_B: [0, 2, 3, 5, 7, 9, 10, 11, 12, 15, 16, 20]
+C4_PVB: [0, 3, 5, 7, 10, 11, 12, 13, 16, 20, 23]
+
+=== FINAL INTERPRETATION ===
+Q1 C dispatch is individually optimal at Q1 C dual prices.
+Optimistic price support is verified.
+Some independent LPs choose different but equally optimal dispatches.
+These are candidates for further indifference analysis.
+
+===========================================================================
+=== Q2 STEP 3B: FEEDER RESPONSE COMPARISON ===
+===========================================================================
+
+HOURLY FEEDER COMPARISON
+---------------------------------------------------------------------------
+Hour   C net    Independent net   Difference   C excess   Independent excess
+00      9.390             6.000       -3.390      0.000              0.000
+01      9.390            10.000        0.610      0.000              0.610
+02      9.390            12.120        2.730      0.000              2.730
+03      9.390             8.120       -1.270      0.000              0.000
+04      9.390             6.000       -3.390      0.000              0.000
+05      9.390            12.341        2.951      0.000              2.951
+06      9.390            17.760        8.370      0.000              8.370
+07      9.390            26.000       16.610      0.000             16.610
+08      9.390             9.200       -0.190      0.000              0.000
+09      9.390             6.720       -2.670      0.000              0.000
+10      9.390             8.560       -0.830      0.000              0.000
+11      9.390             5.600       -3.790      0.000              0.000
+12      9.390             0.000       -9.390      0.000              0.000
+13      9.390             7.440       -1.950      0.000              0.000
+14      9.390             7.600       -1.790      0.000              0.000
+15      9.390             8.880       -0.510      0.000              0.000
+16      9.390             4.728       -4.662      0.000              0.000
+17      8.640             8.640        0.000      0.000              0.000
+18     -5.280            -5.280        0.000      0.000              0.000
+19    -12.000           -12.000        0.000      0.000              0.000
+20     -4.668             0.000        4.668      0.000              0.000
+21      0.000             0.000        0.000      0.000              0.000
+22      2.421             2.421        0.000      0.000              0.000
+23      9.390            12.000        2.610      0.000              2.610
+
+=== COMMUNITY COST COMPARISON ===
+Peak feeder import (kW)         C=    9.390000   Independent=   26.000000   Delta=  +16.610000
+Total feeder imports (kWh)      C=  180.081053   Independent=  180.130305   Delta=   +0.049252
+Total feeder exports (kWh)      C=   21.947550   Independent=   17.280000   Delta=   -4.667550
+Total capacity excess (kWh)     C=    0.000000   Independent=   33.881053   Delta=  +33.881053
+Member physical cost (DKK)      C=  193.162284   Independent=  232.525600   Delta=  +39.363316
+External energy cost (DKK)      C=  154.295264   Independent=  165.447776   Delta=  +11.152512
+Grid tariff cost (DKK)          C=   24.704887   Independent=   20.009157   Delta=   -4.695730
+Capacity penalty (DKK)          C=    0.000000   Independent=  338.810526   Delta= +338.810526
+Total external cost (DKK)       C=  179.000150   Independent=  524.267459   Delta= +345.267309
+SOCIAL COST (DKK)               C=  372.162434   Independent=  756.793059   Delta= +384.630625
+Manager budget surplus (DKK)    C=  163.766295   Independent= -220.864330   Delta= -384.630625
+
+=== STEP 3B SUMMARY ===
+Q1 C social cost: 372.16243447 DKK
+Independent-response social cost: 756.79305900 DKK
+Social cost difference: +384.63062453 DKK
+C hours exceeding capacity: 0
+Independent hours exceeding capacity: 6
+Hours with different aggregate feeder net: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 23]
+Independent-response BB residual: -220.86432953 DKK
+Q1 C reconstruction error against 372.162434: +2.274e-13 DKK
+
+IMPORTANT:
+This is ONE independent optimal-response selection.
+It is NOT a globally worst-case pessimistic response.
+
+Q2 STEP 3B FINISHED
+Exit status: 0

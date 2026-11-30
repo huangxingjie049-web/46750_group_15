@@ -1,0 +1,24 @@
+{
+ "J_C_Q1": 372.16243447368413,
+ "V1_N1": {
+  "status": 2,
+  "objective": 372.16243447368436,
+  "bound": 372.16243447368436,
+  "gap": 0.0,
+  "runtime_s": 0.08800005912780762,
+  "variables": 8016,
+  "sos1_pairs": 3480,
+  "difference_to_C": 2.2737367544323206e-13
+ },
+ "V2_three_copies": {
+  "status": 2,
+  "objective": 372.16243447368424,
+  "bound": 372.1624344736842,
+  "gap": 0.0,
+  "runtime_s": 0.36099982261657715,
+  "variables": 24000,
+  "sos1_pairs": 10440,
+  "difference_to_C": 1.1368683772161603e-13
+ },
+ "passed": true
+}

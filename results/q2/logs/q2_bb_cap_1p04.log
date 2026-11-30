@@ -1,0 +1,118 @@
+
+=== ECONOMIC PRICE BOUND ===
+Maximum wholesale price: 2.500000 DKK/kWh
+Discounted import tariff: 0.125000 DKK/kWh
+Capacity penalty alpha: 10.000000 DKK/kWh
+Suggested economic upper bound: 12.625000 DKK/kWh
+Outside cost file: outside_costs_RI_cap_1p04.json
+
+=== PARAMETERIZED Q2 MANAGER ===
+MODE=BB; CAP_MULTIPLIER=1.04; CAP_HOUR_00=9.7656 kW
+Reference R/I sum = 391.81147937 DKK
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+Set parameter OutputFlag to value 1
+Set parameter MIPGap to value 0.02
+Set parameter TimeLimit to value 180
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 10.0 (19045.2))
+
+CPU model: AMD Ryzen 7 4800H with Radeon Graphics, instruction set [SSE2|AVX|AVX2]
+Thread count: 8 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  180
+MIPGap  0.02
+
+Optimize a model with 4513 rows, 8088 columns and 16512 nonzeros (Min)
+Model fingerprint: 0x79fb3890
+Model has 1056 linear objective coefficients
+Model has 3480 SOS constraints
+Model has 96 simple general constraints
+  96 INDICATOR
+Variable types: 8040 continuous, 48 integer (48 binary)
+Coefficient statistics:
+  Matrix range     [5e-02, 2e+01]
+  Objective range  [1e-01, 1e+01]
+  Bounds range     [1e+00, 1e+01]
+  RHS range        [5e-02, 2e+01]
+  GenCon rhs range [1e+01, 1e+01]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve removed 1300 rows and 1932 columns
+Presolve time: 0.06s
+Presolved: 3213 rows, 6156 columns, 13306 nonzeros
+Presolved model has 2920 SOS constraint(s)
+Variable types: 6110 continuous, 46 integer (46 binary)
+
+Root relaxation: objective 3.664914e+02, 2361 iterations, 0.13 seconds (0.08 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  366.49139    0  173          -  366.49139      -     -    0s
+     0     0  366.49139    0  173          -  366.49139      -     -    0s
+     0     0  366.49139    0  173          -  366.49139      -     -    1s
+     0     2  366.49139    0  173          -  366.49139      -     -    1s
+  1617  1652  368.48579   71  322          -  366.49139      -  39.1    5s
+H 2905  2755                     373.0440328  366.49139  1.76%  34.2    7s
+
+Explored 2908 nodes (101918 simplex iterations) in 7.39 seconds (5.00 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 1: 373.044 
+
+Optimal solution found (tolerance 2.00e-02)
+Best objective 3.730440328255e+02, best bound 3.664913879778e+02, gap 1.7565%
+
+=== Q2 UNIFIED SOLVER STATUS ===
+Status: 2; solutions: 1; runtime: 7.39s
+Feasible social cost: 373.04403283 DKK
+Best bound: 366.49138798 DKK; gap: 1.7565%
+Physical cost: 183.45940345 DKK
+External cost: 189.58462938 DKK
+DSO penalty: 8.34400000 DKK
+Peak import: 10.6000 kW
+
+=== SIMULTANEOUS IMPORT / EXPORT CHECK ===
+Hours with simultaneous import and export: []
+Maximum capacity excess error: 3.142e-14 kW
+BB residual (diagnostic for DP): 5.716e-11 DKK
+Payment linearization error: 4.650e-11 DKK
+IR violators BEFORE transfer: 6 ['C1', 'C2', 'C3', 'C3_PV', 'C4', 'C4_PV']
+Total compensation required: 40.065812 DKK
+Available positive gains: 58.833258 DKK
+Total member saving relative to R (before transfer): 18.767447 DKK
+
+=== INTERNAL PRICE DIAGNOSTICS ===
+Minimum internal price: 1.410000 DKK/kWh
+Maximum internal price: 12.625000 DKK/kWh
+Hours at lower bound (0): []
+Hours at upper bound (12.625): [20]
+Hourly internal prices (DKK/kWh):
+Hour 00: 1.410000
+Hour 01: 1.410000
+Hour 02: 1.410000
+Hour 03: 1.410000
+Hour 04: 1.410000
+Hour 05: 1.410000
+Hour 06: 1.410000
+Hour 07: 1.410000
+Hour 08: 1.910000
+Hour 09: 2.410000
+Hour 10: 2.410000
+Hour 11: 3.410000
+Hour 12: 2.410000
+Hour 13: 2.410000
+Hour 14: 2.410000
+Hour 15: 1.910000
+Hour 16: 1.910000
+Hour 17: 1.410000
+Hour 18: 1.910000
+Hour 19: 5.771059
+Hour 20: 12.625000
+Hour 21: 1.562349
+Hour 22: 1.410020
+Hour 23: 1.410000
+Maximum independent follower optimality error: 3.242e-11 DKK
+Q2 UNIFIED VALIDATION PASSED

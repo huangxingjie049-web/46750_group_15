@@ -1,0 +1,127 @@
+
+=== ECONOMIC PRICE BOUND ===
+Maximum wholesale price: 2.500000 DKK/kWh
+Discounted import tariff: 0.125000 DKK/kWh
+Capacity penalty alpha: 10.000000 DKK/kWh
+Suggested economic upper bound: 12.625000 DKK/kWh
+Outside cost file: outside_costs_RI_cap_1p05.json
+
+=== PARAMETERIZED Q2 MANAGER ===
+MODE=STRICT_IR; CAP_MULTIPLIER=1.05; CAP_HOUR_00=9.8595 kW
+Reference R/I sum = 391.65174881 DKK
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+Set parameter OutputFlag to value 1
+Set parameter MIPGap to value 0.02
+Set parameter TimeLimit to value 180
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 10.0 (19045.2))
+
+CPU model: AMD Ryzen 7 4800H with Radeon Graphics, instruction set [SSE2|AVX|AVX2]
+Thread count: 8 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  180
+MIPGap  0.02
+
+Optimize a model with 4529 rows, 8088 columns and 17976 nonzeros (Min)
+Model fingerprint: 0xaf76a23a
+Model has 1056 linear objective coefficients
+Model has 3480 SOS constraints
+Model has 96 simple general constraints
+  96 INDICATOR
+Variable types: 8040 continuous, 48 integer (48 binary)
+Coefficient statistics:
+  Matrix range     [5e-02, 2e+01]
+  Objective range  [1e-01, 1e+01]
+  Bounds range     [1e+00, 1e+01]
+  RHS range        [5e-02, 3e+01]
+  GenCon rhs range [1e+01, 1e+01]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve removed 1190 rows and 1822 columns
+Presolve time: 0.05s
+Presolved: 3339 rows, 6266 columns, 14960 nonzeros
+Presolved model has 2920 SOS constraint(s)
+Variable types: 6132 continuous, 134 integer (134 binary)
+
+Root relaxation: objective 3.655653e+02, 2562 iterations, 0.18 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  365.56529    0  187          -  365.56529      -     -    0s
+     0     0  365.56529    0  184          -  365.56529      -     -    1s
+     0     0  365.56529    0  184          -  365.56529      -     -    1s
+     0     2  365.56529    0  184          -  365.56529      -     -    1s
+   364   362  366.56529   29  243          -  365.56529      -  78.0    5s
+   613   609  365.56529   45  222          -  365.56529      -   101   10s
+   656   653  365.56529   47  281          -  365.56529      -   100   15s
+   714   707  365.56529   50  242          -  365.56529      -   101   20s
+   750   750  365.56529   52  193          -  365.56529      -   105   25s
+   808   801  367.65534   54  232          -  365.56529      -   103   30s
+   867   867  367.36529   57  184          -  365.56529      -   101   35s
+H  928   477                     365.7583427  365.56529  0.05%  97.9   38s
+
+Cutting planes:
+  Gomory: 1
+
+Explored 954 nodes (95305 simplex iterations) in 38.90 seconds (26.23 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 1: 365.758 
+
+Optimal solution found (tolerance 2.00e-02)
+Best objective 3.657583427493e+02, best bound 3.655652852147e+02, gap 0.0528%
+
+=== Q2 UNIFIED SOLVER STATUS ===
+Status: 2; solutions: 1; runtime: 38.90s
+Feasible social cost: 365.75834275 DKK
+Best bound: 365.56528521 DKK; gap: 0.0528%
+Physical cost: 183.92720500 DKK
+External cost: 181.83113775 DKK
+DSO penalty: 0.00000000 DKK
+Peak import: 9.8595 kW
+
+=== SIMULTANEOUS IMPORT / EXPORT CHECK ===
+Hours with simultaneous import and export: []
+Maximum capacity excess error: 0.000e+00 kW
+BB residual (diagnostic for DP): 1.651e-11 DKK
+Payment linearization error: -5.716e-11 DKK
+IR violators BEFORE transfer: 0 []
+Total compensation required: 0.000000 DKK
+Available positive gains: 25.893406 DKK
+Total member saving relative to R (before transfer): 25.893406 DKK
+
+=== INTERNAL PRICE DIAGNOSTICS ===
+Minimum internal price: 0.562327 DKK/kWh
+Maximum internal price: 2.562327 DKK/kWh
+Hours at lower bound (0): []
+Hours at upper bound (12.625): []
+Hourly internal prices (DKK/kWh):
+Hour 00: 0.562327
+Hour 01: 0.562327
+Hour 02: 0.562327
+Hour 03: 0.562327
+Hour 04: 0.562327
+Hour 05: 0.562327
+Hour 06: 0.562327
+Hour 07: 1.410000
+Hour 08: 1.410000
+Hour 09: 1.562327
+Hour 10: 1.562327
+Hour 11: 2.562327
+Hour 12: 1.562327
+Hour 13: 1.562327
+Hour 14: 1.562327
+Hour 15: 1.410000
+Hour 16: 1.410000
+Hour 17: 1.410000
+Hour 18: 1.562327
+Hour 19: 1.562327
+Hour 20: 1.562327
+Hour 21: 1.410000
+Hour 22: 1.272525
+Hour 23: 1.026477
+Maximum independent follower optimality error: 9.450e-12 DKK
+Q2 UNIFIED VALIDATION PASSED

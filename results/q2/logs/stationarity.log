@@ -1,0 +1,28 @@
+python Q2/Q2_1/verify_manual_kkt.py
+MANUAL STATIONARITY VALIDATION
+----------------------------------------------------------------------
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+C1         max residual = 2.220e-16 PASS  worst = load[21]
+C1_PV      max residual = 2.220e-16 PASS  worst = load[21]
+C1_B       max residual = 4.441e-16 PASS  worst = discharge[18]
+C1_PVB     max residual = 4.441e-16 PASS  worst = discharge[18]
+C2         max residual = 2.220e-16 PASS  worst = load[21]
+C2_PV      max residual = 2.220e-16 PASS  worst = load[21]
+C2_B       max residual = 4.441e-16 PASS  worst = discharge[18]
+C2_PVB     max residual = 4.441e-16 PASS  worst = discharge[18]
+C3         max residual = 2.220e-16 PASS  worst = load[1]
+C3_PV      max residual = 2.220e-16 PASS  worst = load[1]
+C3_B       max residual = 4.441e-16 PASS  worst = discharge[18]
+C3_PVB     max residual = 4.441e-16 PASS  worst = discharge[18]
+C4         max residual = 4.441e-16 PASS  worst = load[21]
+C4_PV      max residual = 4.441e-16 PASS  worst = load[21]
+C4_B       max residual = 4.441e-16 PASS  worst = discharge[18]
+C4_PVB     max residual = 4.441e-16 PASS  worst = discharge[18]
+----------------------------------------------------------------------
+Members checked: 16
+Stationarity equations checked: 2496
+Largest residual: 4.441e-16
+ALL MANUAL STATIONARITY CHECKS PASSED
+Exit status: 0

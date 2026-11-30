@@ -1,0 +1,311 @@
+python Q2/Q2_1/run_kkt_validation.py
+
+=================================================================
+Member: C1
+Has battery: False
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+Follower objective: 18.6142 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 0.000e+00  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 18.61420000
+Dual objective:   18.61420000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C1_PV
+Has battery: False
+Follower objective: 17.1406 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 0.000e+00  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 17.14060000
+Dual objective:   17.14060000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C1_B
+Has battery: True
+Follower objective: 15.624022 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.110e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 15.62402237
+Dual objective:   15.62402237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C1_PVB
+Has battery: True
+Follower objective: 14.150422 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.110e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 1.776e-15  PASS
+-------------------------------------------------------
+Primal objective: 14.15042237
+Dual objective:   14.15042237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C2
+Has battery: False
+Follower objective: 19.0002 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 0.000e+00  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 19.00020000
+Dual objective:   19.00020000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C2_PV
+Has battery: False
+Follower objective: 17.5266 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 0.000e+00  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 0.000e+00  PASS
+-------------------------------------------------------
+Primal objective: 17.52660000
+Dual objective:   17.52660000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C2_B
+Has battery: True
+Follower objective: 16.010022 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.110e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 16.01002237
+Dual objective:   16.01002237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C2_PVB
+Has battery: True
+Follower objective: 14.536422 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.110e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 1.776e-15  PASS
+-------------------------------------------------------
+Primal objective: 14.53642237
+Dual objective:   14.53642237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C3
+Has battery: False
+Follower objective: 19.0152 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.277e-15  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 19.01520000
+Dual objective:   19.01520000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C3_PV
+Has battery: False
+Follower objective: 17.5416 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.277e-15  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 0.000e+00  PASS
+-------------------------------------------------------
+Primal objective: 17.54160000
+Dual objective:   17.54160000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C3_B
+Has battery: True
+Follower objective: 16.025022 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.277e-15  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 0.000e+00  PASS
+-------------------------------------------------------
+Primal objective: 16.02502237
+Dual objective:   16.02502237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C3_PVB
+Has battery: True
+Follower objective: 14.551422 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 1.277e-15  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 5.329e-15  PASS
+-------------------------------------------------------
+Primal objective: 14.55142237
+Dual objective:   14.55142237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C4
+Has battery: False
+Follower objective: 19.0152 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 4.441e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 0.000e+00  PASS
+-------------------------------------------------------
+Primal objective: 19.01520000
+Dual objective:   19.01520000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C4_PV
+Has battery: False
+Follower objective: 17.5416 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 4.441e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 0.000e+00  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 0.000e+00  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 0.000e+00  PASS
+-------------------------------------------------------
+Primal objective: 17.54160000
+Dual objective:   17.54160000
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C4_B
+Has battery: True
+Follower objective: 16.025022 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 4.441e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 3.553e-15  PASS
+-------------------------------------------------------
+Primal objective: 16.02502237
+Dual objective:   16.02502237
+ALL KKT CHECKS PASSED
+
+=================================================================
+Member: C4_PVB
+Has battery: True
+Follower objective: 14.551422 DKK
+
+KKT VALIDATION
+-------------------------------------------------------
+Primal constraint residual      : 4.441e-16  PASS
+Variable bound residual         : 0.000e+00  PASS
+Dual sign residual              : 1.110e-16  PASS
+Reduced-cost sign residual      : 0.000e+00  PASS
+Stationarity residual           : 1.110e-16  PASS
+Complementarity residual        : 0.000e+00  PASS
+Primal-dual gap                 : 5.329e-15  PASS
+-------------------------------------------------------
+Primal objective: 14.55142237
+Dual objective:   14.55142237
+ALL KKT CHECKS PASSED
+
+Both follower KKT validations completed.
+Exit status: 0

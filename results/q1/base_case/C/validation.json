@@ -3,6 +3,6 @@
   "stationarity_residual": 6.661338147750939e-16,
   "dual_sign_violation": 2.220446049250313e-16,
   "complementarity_residual": 8.881784197001252e-16,
-  "primal_dual_gap": 3.979039320256561e-13,
+  "primal_dual_gap": 6.252776074688882e-13,
   "reconstructed_objective_error": 1.1368683772161603e-13
 }

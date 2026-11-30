@@ -1,0 +1,114 @@
+
+=== ECONOMIC PRICE BOUND ===
+Maximum wholesale price: 2.500000 DKK/kWh
+Discounted import tariff: 0.125000 DKK/kWh
+Capacity penalty alpha: 10.000000 DKK/kWh
+Suggested economic upper bound: 12.625000 DKK/kWh
+Outside cost file: outside_costs_RI_cap_1p02.json
+
+=== PARAMETERIZED Q2 MANAGER ===
+MODE=STRICT_IR; CAP_MULTIPLIER=1.02; CAP_HOUR_00=9.5778 kW
+Reference R/I sum = 392.13094050 DKK
+Set parameter Username
+Set parameter LicenseID to value 2792472
+Academic license - for non-commercial use only - expires 2027-03-13
+Set parameter OutputFlag to value 1
+Set parameter MIPGap to value 0.02
+Set parameter TimeLimit to value 180
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 10.0 (19045.2))
+
+CPU model: AMD Ryzen 7 4800H with Radeon Graphics, instruction set [SSE2|AVX|AVX2]
+Thread count: 8 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  180
+MIPGap  0.02
+
+Optimize a model with 4529 rows, 8088 columns and 17976 nonzeros (Min)
+Model fingerprint: 0xa8271ee6
+Model has 1056 linear objective coefficients
+Model has 3480 SOS constraints
+Model has 96 simple general constraints
+  96 INDICATOR
+Variable types: 8040 continuous, 48 integer (48 binary)
+Coefficient statistics:
+  Matrix range     [5e-02, 2e+01]
+  Objective range  [1e-01, 1e+01]
+  Bounds range     [1e+00, 1e+01]
+  RHS range        [5e-02, 3e+01]
+  GenCon rhs range [1e+01, 1e+01]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve removed 1190 rows and 1822 columns
+Presolve time: 0.05s
+Presolved: 3339 rows, 6266 columns, 14960 nonzeros
+Presolved model has 2920 SOS constraint(s)
+Variable types: 6132 continuous, 134 integer (134 binary)
+
+Root relaxation: objective 3.688901e+02, 2613 iterations, 0.17 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  368.89015    0  220          -  368.89015      -     -    0s
+     0     0  368.89015    0  245          -  368.89015      -     -    0s
+     0     0  368.89015    0  239          -  368.89015      -     -    1s
+     0     0  368.89015    0  239          -  368.89015      -     -    1s
+     0     2  368.89015    0  239          -  368.89015      -     -    2s
+   299   286  368.89015   26  280          -  368.89015      -  68.7    5s
+   558   549  368.89015   42  298          -  368.89015      -  96.6   10s
+  1637  1684  368.89015  132  197          -  368.89015      -  95.5   15s
+  2911  2853  368.89015  261  119          -  368.89015      -  79.9   21s
+  3156  3155  370.84575  341  123          -  368.89015      -  78.9   25s
+  3720  3613  370.40186  287  119          -  368.89015      -  75.3   31s
+  3822  3743  368.89015  288  106          -  368.89015      -  75.2   36s
+  4021  3931  368.89015  290  108          -  368.89015      -  74.6   40s
+  4281  4138  368.89015  288  107          -  368.89015      -  74.9   47s
+  5396  5568  368.89015  340  120          -  368.89015      -  70.8   50s
+  7845  7189  373.92020  422    2          -  368.89015      -  68.3   55s
+  7853  7195  368.89634  311    0          -  368.89015      -  68.3   60s
+  8089  7369  371.71015   27  224          -  368.89015      -  71.5   66s
+  8326  7528  368.89015   34  203          -  368.89015      -  75.7   70s
+  8428  7610  369.39015   37  211          -  368.89015      -  76.8   75s
+  8623  7765  368.89015   45  178          -  368.89015      -  79.1   80s
+  9017  8042  369.41355   63  163          -  368.89015      -  83.8   85s
+  9381  8347  368.89015   75  142          -  368.89015      -  87.4   90s
+  9548  8340  369.84342   82  140          -  368.89015      -  88.2  101s
+  9564  8350  368.89015   83  137          -  368.89015      -  88.3  105s
+  9596  8372  368.89015   84  136          -  368.89015      -  88.5  111s
+  9628  8393  368.89015   85  135          -  368.89015      -  88.6  115s
+  9676  8425  369.61015   86  145          -  368.89015      -  88.7  120s
+  9724  8457  369.98830   88  143          -  368.89015      -  88.9  126s
+  9756  8478  368.89015   89  133          -  368.89015      -  88.9  130s
+  9804  8510  370.54980   90  136          -  368.89015      -  89.1  136s
+  9841  8630  368.89015   91  131          -  368.89015      -  89.4  140s
+ 10252  8937  369.01039   93  134          -  368.89015      -  90.9  145s
+ 10755  9258  369.00220  111  133          -  368.89015      -  93.8  152s
+ 11118  9603  368.89015  140  116          -  368.89015      -  96.5  156s
+ 11643  9957  368.89015  156  114          -  368.89015      -   101  160s
+ 11931  9930  368.89015  158  113          -  368.89015      -   104  166s
+ 12010  9963  371.84575  159  129          -  368.89015      -   104  172s
+ 12034 10003  372.84599  160  192          -  368.89015      -   105  177s
+ 12084 10054  368.89015  160  116          -  368.89015      -   105  180s
+
+Cutting planes:
+  MIR: 6
+  Flow cover: 2
+
+Explored 12158 nodes (1286653 simplex iterations) in 180.16 seconds (90.59 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 3.688901462974e+02, gap -
+
+=== Q2 UNIFIED SOLVER STATUS ===
+Status: 9; solutions: 0; runtime: 180.16s
+No incumbent found. Check solver status for the reason.
+Traceback (most recent call last):
+  File "D:\2026fall\optimization\assignment 2\final\46750_group_15\Q2\Q2_2\run_manager_parameterized.py", line 309, in <module>
+    main()
+  File "D:\2026fall\optimization\assignment 2\final\46750_group_15\Q2\Q2_2\run_manager_parameterized.py", line 211, in main
+    raise RuntimeError(f"No feasible incumbent (status {model.Status}).")
+RuntimeError: No feasible incumbent (status 9).
