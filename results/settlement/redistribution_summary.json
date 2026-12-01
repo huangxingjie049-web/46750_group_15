@@ -1,0 +1,11 @@
+{
+  "minimum_total_rebate_vs_R_DKK": 149.92100581717446,
+  "surplus_after_minimum_rebates_vs_R_DKK": 13.845289182825553,
+  "minimum_total_rebate_vs_I_DKK": 76.16974525243211,
+  "surplus_after_minimum_rebates_vs_I_DKK": 87.5965497475679,
+  "minimum_total_rebate_vs_best_DKK": 155.47007962831822,
+  "surplus_after_minimum_rebates_vs_best_DKK": 8.296215371681797,
+  "sum_best_alternative_cost_DKK": 392.4504016271366,
+  "best_alternative_cost_minus_C_objective_DKK": 20.287967153452485,
+  "minimum_best_option_rebates_funded_by_rent": true
+}
