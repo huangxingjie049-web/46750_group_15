@@ -25,6 +25,8 @@ SEED_IN_SAMPLE = 1
 SEED_OUT_OF_SAMPLE = 1000
 IN_SAMPLE_SIZES = (5, 10)
 OUT_OF_SAMPLE_SIZE = 100
+SEED_VALIDATION = 500          # independent validation set (Section 3.4): selection among near-optimal vectors
+VALIDATION_SIZE = 100
 UNCERTAINTY_FILE = "preference_uncertainty_params.json"
 
 

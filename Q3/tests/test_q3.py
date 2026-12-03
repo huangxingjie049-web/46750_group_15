@@ -94,3 +94,28 @@ def test_sdp_kkt_model_at_fixed_C_prices(base):
     m.optimize()
     assert m.SolCount > 0
     assert abs(m.ObjVal - J_C_Q1) < 1e-3
+
+
+def test_outside_options_reproduce_q1_and_q2(expected):
+    """At theta = 1 the member LPs R and I (fixed base cap shares) reproduce the member costs of Q1 and the outside
+    options min(R, I) that Q2 uses for individual rationality."""
+    import pandas as pd
+    from q3.outside import outside_options
+    from q3.paths import REPO_ROOT
+    out = outside_options(expected, ev.contract_terms(expected))
+    q1 = pd.read_csv(REPO_ROOT / "results" / "q1" / "base_case" / "member_costs.csv").set_index("member")
+    q2 = json.loads((REPO_ROOT / "results" / "q2" / "outside_options" / "outside_costs_RI_cap_1p00.json")
+                    .read_text(encoding="utf-8"))
+    for i, o in out.items():
+        assert abs(o["R"] - q1.loc[i, "total_cost_R_DKK"]) < 1e-6
+        assert abs(o["I"] - q1.loc[i, "total_cost_I_DKK"]) < 1e-6
+        assert abs(o["best"] - q2[i]) < 1e-6
+
+
+def test_ir_report_at_C_prices_matches_q1_settlement(expected):
+    """At theta = 1 and the C dual prices the members' private costs are the dual-settlement costs of Q1, so the
+    IR report reproduces Q1's count of members that beat their best outside option (3 of 16)."""
+    from q3.settlement import ir_report
+    summary, long = ir_report(pr.c_dual_prices(), [expected])
+    assert len(summary) == 16 and len(long) == 16
+    assert int((summary.margin >= -1e-6).sum()) == 3

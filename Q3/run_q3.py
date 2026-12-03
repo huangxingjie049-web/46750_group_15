@@ -109,6 +109,7 @@ def run_evaluation(price_name: str, set_name: str, rules, contract_kw=None, labe
         s = ev.summarize(df)
         s.insert(0, "rule", rule); s.insert(0, "prices", label)
         s["share_with_exceedance"] = s.attrs["share_of_scenarios_with_exceedance"]
+        s["share_with_deficit"] = s.attrs["share_of_scenarios_with_deficit"]
         summaries.append(s)
         print(f"\n== prices {label} | set {set_name} | rule {rule} | "
               f"share of scenarios with exceedance {s.attrs['share_of_scenarios_with_exceedance']:.2f}")
@@ -145,11 +146,15 @@ def sdp_config(args):
     return SDPConfig(contract=contract, name=name, risk=risk, cvar_alpha=args.alpha, cvar_weight=args.weight, cap=cap,
                      epsilon=args.epsilon, bb=args.bb, time_limit=args.time_limit, mip_gap=args.gap,
                      threads=args.threads, warm_start=args.warm, bb_penalty=args.bb_penalty,
-                     mip_focus=args.mip_focus)
+                     mip_focus=args.mip_focus, ir=getattr(args, "ir", "none"),
+                     ir_penalty=getattr(args, "ir_penalty", 100.0),
+                     start_time_limit=getattr(args, "start_time_limit", 120.0))
 
 
 def sdp_label(cfg, set_name: str) -> str:
-    return f"{cfg.name}_{set_name}_bb-{cfg.bb}"
+    """Run folder name; runs WITH the IR requirement in the pricing model get the suffix _ir-exp."""
+    suffix = "_ir-exp" if (getattr(cfg, "ir", "none") == "expectation" and cfg.bb != "none") else ""
+    return f"{cfg.name}_{set_name}_bb-{cfg.bb}{suffix}"
 
 
 def cmd_sdp(args) -> dict:
@@ -164,7 +169,8 @@ def cmd_sdp(args) -> dict:
     rep = sdp.solve(base, scen, cfg, out_dir=folder)
     keys = ("status", "solutions", "objective", "expected_cost", "bound", "gap", "bb_residual", "runtime_s",
             "total_runtime_s", "warm_start", "phase1_objective", "variables", "constraints",
-            "sos1_pairs", "binaries", "max_complementarity", "max_strong_duality_gap", "max_member_suboptimality")
+            "sos1_pairs", "binaries", "max_complementarity", "max_strong_duality_gap", "max_member_suboptimality",
+            "ir_slack_total", "ir_members_with_slack", "max_simultaneous_kWh", "max_excess_mismatch_kWh")
     print("\n" + json.dumps({k: rep.get(k) for k in keys}, indent=1))
     if rep["solutions"] == 0:
         raise RuntimeError(f"{folder.name}: no feasible incumbent (status {rep['status']}).")
@@ -180,14 +186,14 @@ TIE_ALPHA_CC = 100.0   # DKK/kWh: cap-first tie-break of the optimistic rule for
 def eval_contract(cfg) -> dict:
     """Contract overrides used to evaluate a configuration: its own penalty, and for SDP^CC the cap-first tie-break."""
     kw = dict(cfg.contract)
-    if cfg.cap == "chance":
-        kw["tie_alpha"] = TIE_ALPHA_CC
+    if cfg.cap == "chance" and getattr(cfg, "chance_on", "cap") == "cap":
+        kw["tie_alpha"] = TIE_ALPHA_CC      # first version only; every current model uses the optimistic rule
     return kw
 
 
 def _post_solve(cfg, set_name: str, folder: Path, rep: dict, rules) -> None:
     """In-sample re-check, out-of-sample evaluation and IR in expectation of a solved configuration."""
-    from q3.settlement import ir_in_expectation
+    from q3.settlement import ir_report
     kw = eval_contract(cfg)
     prices_file = str(folder / "prices.json")
     ins = run_evaluation(prices_file, set_name, ("optimistic",), contract_kw=kw, label=cfg.name,
@@ -200,10 +206,13 @@ def _post_solve(cfg, set_name: str, folder: Path, rep: dict, rules) -> None:
     run_evaluation(prices_file, "oos", list(rules), contract_kw=kw, label=cfg.name, folder=folder / "eval_oos")
     base = qb.load_base()
     data = [qb.scenario_data(base, s) for s in scenario_set("oos")]
-    ir = ir_in_expectation(np.array(rep["prices"]), data, contract_kw=kw)
+    ir, ir_long = ir_report(np.array(rep["prices"]), data, contract_kw=kw)
     ir.to_csv(folder / "ir_oos.csv", index=False)
-    print(f"\nIR in expectation (out-of-sample, optimistic): {int((ir.margin < -1e-6).sum())} members worse off than R; "
-          f"compensation {ir.attrs['deficit']:.3f} DKK, gains {ir.attrs['gains']:.3f} DKK")
+    ir_long.to_csv(folder / "ir_oos_members.csv", index=False)
+    print(f"\nIR out of sample (optimistic, outside option min(R, I) per scenario): "
+          f"{ir.attrs['members_violated_in_expectation']} members violate IR in expectation, "
+          f"{ir.attrs['members_violated_any_day']} on at least one day, {100 * ir.attrs['member_days_violated']:.1f}% "
+          f"of member-days; expected shortfall {ir.attrs['deficit']:.3f} DKK, gains {ir.attrs['gains']:.3f} DKK")
 
 
 def cmd_reeval(args) -> None:
@@ -240,29 +249,48 @@ def cmd_sweep(args) -> None:
 
 
 def cmd_select(args) -> pd.DataFrame:
-    """Validation-based tie-break between price vectors that are equivalent in sample (N = 5): every candidate is
-    evaluated (optimistic rule) on the validation scenarios = the N = 10 set without the nested N = 5 set (seed 1,
-    never used by the N = 5 models and disjoint from the out-of-sample set). The candidate with the lowest mean
-    realised cost is selected; regret, exceedance and budget are reported for transparency."""
+    """Validation-based choice between price vectors that are equivalent in sample (within the optimality gap).
+    Every candidate is evaluated (optimistic rule) on the validation scenarios and the one with the lowest mean
+    realised cost is selected; regret, exceedance and budget are reported for transparency, together with the paired
+    difference to the selected vector (mean and 95% confidence half-width).
+    Validation scenarios: with --val-seed, an independent draw of --val-size scenarios (Section 3.4: seed 500, 100
+    scenarios; never used by any model and drawn independently of the in-sample and out-of-sample sets); otherwise
+    the nested set --outer without --inner (the extra scenarios of the larger in-sample set)."""
     from q3.paths import Q3_DATA_DIR
     base = qb.load_base()
-    n_in = int(args.inner[2:])
     ins = [qb.scenario_data(base, s) for s in scenario_set(args.inner)]
-    val = [qb.scenario_data(base, s) for s in scenario_set(args.outer)[n_in:]]
+    if args.val_seed is not None:
+        if args.val_seed in (sc.SEED_IN_SAMPLE, sc.SEED_OUT_OF_SAMPLE):
+            raise SystemExit(f"--val-seed {args.val_seed} is the seed of the in-sample or out-of-sample set")
+        raw = sc.draw(args.val_size, args.val_seed)
+        val_name = f"val{args.val_size}_seed{args.val_seed}"
+        check = sc.check_set(raw, args.val_seed)
+        assert check["profile_within_bounds"] and check["emin_equals_reference_energy"] \
+            and check["probabilities_sum_to_one"], check
+        sc.save(sc.to_record(raw, val_name, args.val_seed, ("profile",)), SCENARIO_DIR / f"{val_name}.json")
+        val_label = f"{val_name} (independent draw)"
+    else:
+        n_in = int(args.inner[2:])
+        raw = scenario_set(args.outer)[n_in:]
+        val_name = args.outer
+        val_label = f"{args.outer} without {args.inner}"
+    val = [qb.scenario_data(base, s) for s in raw]
     oos = [qb.scenario_data(base, s) for s in scenario_set("oos")] if args.oos else []
     kw = {} if args.penalty is None else {"alpha": args.penalty}
     cands = ([c.strip() for c in args.candidates.split(",") if c.strip()] if args.candidates
              else [str(f) for f in sorted((Q3_DATA_DIR / "n5_vectors").glob("*.json"))])
-    rows = []
+    rows, val_J = [], {}
     for c in cands:
         _, x = pr.load_prices(c)
         meta = json.loads(Path(c).read_text(encoding="utf-8")) if c.endswith(".json") else {}
-        run = meta.get("label") or (Path(c).parent.name if c.endswith(".json") else c)
+        run = meta.get("label") or ("/".join(Path(c).parts[-3:-1]) if c.endswith(".json") else c)
         row = {"candidate": run}
         for tag, data in (("in", ins), ("val", val), ("oos", oos)):
             if not data:
                 continue
             df, _, _ = ev.evaluate(x, data, "optimistic", kw)
+            if tag == "val":
+                val_J[run] = df.J.to_numpy()
             row.update({f"{tag}_J_mean": df.J.mean(), f"{tag}_regret_mean": df.regret.mean(),
                         f"{tag}_regret_max": df.regret.max(),
                         f"{tag}_regret_cvar90_upper": float(ev.summarize(df).loc["regret", "cvar90_upper"]),
@@ -272,13 +300,17 @@ def cmd_select(args) -> pd.DataFrame:
         rows.append(row)
     out = pd.DataFrame(rows).sort_values("val_J_mean").reset_index(drop=True)
     out["selected"] = out.index == 0
+    best = val_J[out.candidate.iloc[0]]
+    diffs = [val_J[r] - best for r in out.candidate]
+    out["val_diff_vs_selected"] = [d.mean() for d in diffs]
+    out["val_diff_ci95"] = [1.96 * d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else np.nan for d in diffs]
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     pen = "" if args.penalty is None else f"_pen{args.penalty:g}"
-    f = RESULTS_DIR / f"selection_{args.inner}_on_{args.outer}{pen}.csv"
+    f = RESULTS_DIR / f"selection_{args.inner}_on_{val_name}{pen}.csv"
     out.to_csv(f, index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
-        print(f"validation scenarios: {len(val)} ({args.outer} without {args.inner})")
-        print(out.round(3).to_string(index=False))
+        print(f"validation scenarios: {len(val)} ({val_label})")
+        print(out.drop(columns="source").round(3).to_string(index=False))
     print(f"\nwritten: {f}")
     return out
 
@@ -294,6 +326,7 @@ def _row_from_run(folder: Path) -> dict | None:
            "cvar_alpha": cfg["cvar_alpha"] if cfg["risk"] == "cvar" else None,
            "cvar_weight": cfg["cvar_weight"] if cfg["risk"] == "cvar" else None,
            "epsilon": cfg["epsilon"] if cfg["cap"] == "chance" else None,
+           "chance_on": cfg.get("chance_on", "cap") if cfg["cap"] == "chance" else None,
            "penalty": float(cfg.get("contract", {}).get("alpha", 10.0)),
            "status": rep["status"], "objective": rep.get("objective"), "expected_cost_in": rep.get("expected_cost"),
            "bound": rep.get("bound"), "gap": rep.get("gap"), "bb_residual": rep.get("bb_residual"),
@@ -301,17 +334,25 @@ def _row_from_run(folder: Path) -> dict | None:
            "sos1_pairs": rep.get("sos1_pairs"), "binaries": rep.get("binaries"),
            "max_complementarity": rep.get("max_complementarity"),
            "max_strong_duality_gap": rep.get("max_strong_duality_gap"),
-           "max_member_suboptimality": rep.get("max_member_suboptimality")}
+           "max_member_suboptimality": rep.get("max_member_suboptimality"),
+           "price_ub": (rep.get("price_bounds") or [None, None])[1], "ir": cfg.get("ir", "none"),
+           "ir_slack_total": rep.get("ir_slack_total"), "ir_members_with_slack": rep.get("ir_members_with_slack"),
+           "max_simultaneous_kWh": rep.get("max_simultaneous_kWh"),
+           "max_excess_mismatch_kWh": rep.get("max_excess_mismatch_kWh")}
     ins = folder / "in_sample.csv"
     if ins.exists():
         d = pd.read_csv(ins)
         row.update(in_share_exceed=float((d.exceedance_kWh > 1e-6).mean()), in_exceed_mean=float(d.exceedance_kWh.mean()),
-                   in_budget_min=float(d.budget_surplus.min()))
+                   in_budget_min=float(d.budget_surplus.min()),
+                   in_share_deficit=float((d.budget_surplus < -1e-6).mean()))
     for set_dir in list(folder.glob("eval_in*")) + list(folder.glob("eval_expected")):
         sm = pd.read_csv(set_dir / "summary.csv")
         r = sm[(sm.rule == "optimistic") & (sm.metric == "regret")]
         if len(r):
             row["in_regret_mean"] = float(r["mean"].iloc[0])
+        r = sm[(sm.rule == "optimistic") & (sm.metric == "J")]
+        if len(r):      # in-sample cost of the posted prices re-evaluated with the optimistic rule (follower LPs)
+            row["in_J_mean"] = float(r["mean"].iloc[0])
     sm_path = folder / "eval_oos" / "summary.csv"
     if sm_path.exists():
         sm = pd.read_csv(sm_path)
@@ -322,6 +363,8 @@ def _row_from_run(folder: Path) -> dict | None:
             for c in cols:
                 row[f"oos_{metric}_{c}"] = float(opt.loc[metric, c])
         row["oos_share_exceed"] = float(opt["share_with_exceedance"].iloc[0])
+        if "share_with_deficit" in opt:
+            row["oos_share_deficit"] = float(opt["share_with_deficit"].iloc[0])
         for rule in ("independent", "pessimistic"):
             r = sm[(sm.rule == rule) & (sm.metric == "J")]
             if len(r):
@@ -331,6 +374,11 @@ def _row_from_run(folder: Path) -> dict | None:
         d = pd.read_csv(ir)
         row.update(ir_members_worse=int((d.margin < -1e-6).sum()), ir_compensation=float((-d.margin).clip(lower=0).sum()),
                    ir_gains=float(d.margin.clip(lower=0).sum()))
+        if "share_violated" in d:
+            row.update(ir_members_violated_any_day=int((d.share_violated > 0).sum()),
+                       ir_mean_share_violated=float(d.share_violated.mean()),
+                       ir_expected_shortfall=float(d.mean_shortfall.sum()),
+                       ir_members_worse_R=int((d.margin_R < -1e-6).sum()))
     return row
 
 
@@ -513,6 +561,8 @@ def main() -> None:
         p.add_argument("--time-limit", type=float, default=600.0, help="Gurobi time limit (s)")
         p.add_argument("--gap", type=float, default=1e-3, help="relative MIP gap")
         p.add_argument("--threads", type=int, default=0)
+        p.add_argument("--start-time-limit", type=float, default=120.0,
+                       help="time limit (s) of phase 1 of the warm start, per candidate price vector")
 
     sd = sub.add_parser("sdp", help="solve one stochastic pricing model and evaluate its prices")
     sd.add_argument("--model", choices=["E", "CVaR", "CC"], default="E")
@@ -520,7 +570,8 @@ def main() -> None:
     sd.add_argument("--bb", choices=["expectation", "scenario", "none"], default="expectation")
     sd.add_argument("--alpha", type=float, default=0.9, help="CVaR level")
     sd.add_argument("--weight", type=float, default=0.5, help="CVaR weight in the objective")
-    sd.add_argument("--epsilon", type=float, default=0.2, help="chance constraint: max probability of exceedance")
+    sd.add_argument("--epsilon", type=float, default=0.2,
+                    help="chance constraint: max probability of a daily budget deficit")
     sd.add_argument("--warm", default="auto", help="auto | C | DP | none | prices.json")
     sd.add_argument("--bb-penalty", type=float, default=100.0,
                     help="DKK per DKK of budget-balance residual (elastic BB); 0 = hard equality")
@@ -529,6 +580,9 @@ def main() -> None:
     sd.add_argument("--penalty", type=float, default=None,
                     help="DSO penalty alpha (DKK/kWh) for model and evaluation; default = contract value (10)")
     sd.add_argument("--no-eval", action="store_true", help="solve only")
+    sd.add_argument("--ir", choices=["none", "expectation"], default="none",
+                    help="extra experiment: IR in expectation against min(R, I), one penalised slack per member")
+    sd.add_argument("--ir-penalty", type=float, default=100.0, help="DKK per DKK of IR slack")
     solver_args(sd)
     sd.set_defaults(fn=cmd_sdp)
     sv = sub.add_parser("sdp-validate", help="SDP with one scenario (or identical copies) reproduces DP = C")
@@ -557,6 +611,8 @@ def main() -> None:
     sw.add_argument("--bb-penalty", type=float, default=100.0)
     sw.add_argument("--mip-focus", type=int, default=1)
     sw.add_argument("--no-eval", action="store_true")
+    sw.add_argument("--ir", choices=["none", "expectation"], default="none")
+    sw.add_argument("--ir-penalty", type=float, default=100.0)
     solver_args(sw)
     sw.set_defaults(fn=cmd_sweep)
     sub.add_parser("summary", help="all solved configurations in one table").set_defaults(fn=cmd_summary)
@@ -568,8 +624,12 @@ def main() -> None:
     se.add_argument("--candidates", default=None,
                     help="comma-separated prices.json files (or C, DP); default: the archived data/q3/n5_vectors")
     se.add_argument("--oos", action="store_true", help="also evaluate every candidate out of sample")
-    se.add_argument("--inner", default="in5", choices=["in5"], help="in-sample set of the candidates")
-    se.add_argument("--outer", default="in10", choices=["in10"], help="nested larger set; its extra scenarios validate")
+    se.add_argument("--inner", default="in5", choices=["in5", "in10"], help="in-sample set of the candidates")
+    se.add_argument("--outer", default="in10", choices=["in10"],
+                    help="nested larger set; its extra scenarios validate (used without --val-seed)")
+    se.add_argument("--val-seed", type=int, default=None,
+                    help=f"independent validation draw with this seed (report: {sc.SEED_VALIDATION})")
+    se.add_argument("--val-size", type=int, default=sc.VALIDATION_SIZE, help="size of the independent validation draw")
     se.add_argument("--penalty", type=float, default=None, help="DSO penalty alpha (DKK/kWh) used in the evaluation")
     se.set_defaults(fn=cmd_select)
     args = ap.parse_args()

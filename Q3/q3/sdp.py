@@ -16,16 +16,21 @@ Switches (``SDPConfig``):
     risk = "cvar"      min  (1 - w) sum_s pi_s cost_s + w [ eta + 1/(1 - a) sum_s pi_s u_s ],
                        u_s >= cost_s - eta, u_s >= 0                    (Rockafellar-Uryasev)        SDP^CVaR
     cap = "penalty"    the contract: exceedance allowed in every scenario at alpha DKK/kWh
-    cap = "chance"     exceedance only in scenarios with y_s = 1, sum_s pi_s y_s <= epsilon:
-                       z_{s,t} <= M y_s                                                              SDP^CC
+    cap = "chance"     chance_on = "budget" (base): revenue_s - external_s >= 0 unless y_s = 1 (indicator),
+                       sum_s pi_s y_s <= epsilon: no daily budget deficit in a share >= 1 - epsilon     SDP^CC
+                       chance_on = "cap" (first version): z_{s,t} <= M y_s, sum_s pi_s y_s <= epsilon
     bb  = "expectation"  sum_s pi_s (revenue_s - external_s) = 0                         (base, as the assignment)
     bb  = "scenario"     revenue_s = external_s for every s                                         (variation)
     bb  = "none"         no budget constraint ("cap only": validation against C and the cost of BB)
     Budget balance is ELASTIC by default: residual r+ - r- added to the equality and bb_penalty (r+ + r-) to the
     objective. With prices fixed at a start vector the hard equality is usually infeasible (no complete MIP start),
     while the elastic form always has one; the reported bb_residual shows whether BB holds at the solution.
-Individual rationality is not a constraint (as in Q2): it is checked ex post, in expectation, and settled with
-zero-sum fixed transfers (``q3/settlement.py``).
+    ir  = "none"         (base) no IR requirement in the pricing model
+    ir  = "expectation"  (extra experiment) E_s[V_i(s)] <= E_s[min(R_i(s), I_i(s))] + sigma_i, sigma_i >= 0,
+                         ir_penalty sum_i sigma_i added to the objective (one slack per member, as Q2's relaxed IR)
+Out of sample, IR is reported member by member (how often and by how much it fails, ``q3/settlement.py``);
+zero-sum fixed transfers are reported there as a recommendation, not as part of the model.
+Internal prices: 0 <= x_t <= max_t p_t + (1 - beta) tau_imp + alpha, as in Q2 (``price_bounds``).
 
 Size: with N scenarios and the 16 base members, the model has N copies of the 16 KKT systems
 (``model_size`` reports variables, constraints, SOS1 pairs and binaries for the solved instance).
@@ -55,10 +60,12 @@ class SDPConfig:
     cvar_alpha: float = 0.9          # CVaR level a (upper tail of cost)
     cvar_weight: float = 0.5         # w in [0, 1]: weight of CVaR in the objective
     cap: str = "penalty"             # "penalty" | "chance"
-    epsilon: float = 0.2             # chance constraint: max probability of any exceedance
+    epsilon: float = 0.2             # chance constraint: max probability of a violation (see chance_on)
+    chance_on: str = "budget"        # with cap = "chance": "budget" = no daily budget deficit in a share >= 1 - epsilon
+                                     # of the scenarios (base, Round 2 feedback E4); "cap" = no exceedance (first version)
     bb: str = "expectation"          # "expectation" | "scenario" | "none"
-    price_lb: float = -15.0          # DKK/kWh, as in Q2
-    price_ub: float = 15.0
+    price_lb: float = 0.0            # DKK/kWh, Q2 (eq. 46): no negative internal prices
+    price_ub: float | None = None    # DKK/kWh; None = Q2 rule max_t p_t + (1 - beta) tau_imp + alpha (12.625 base)
     time_limit: float = 600.0        # s
     mip_gap: float = 1e-3
     threads: int = 0
@@ -66,12 +73,18 @@ class SDPConfig:
     warm_start: str = "auto"         # "auto" (C prices if bb = none, else DP prices), "C", "DP", "none" or a prices.json
     start_time_limit: float = 120.0  # s, phase 1 of the warm start (model solved with the prices fixed)
     bb_penalty: float = 100.0        # DKK per DKK of budget-balance residual (elastic BB); 0 = hard equality
+    ir: str = "none"                 # "none" (base): IR is not a pricing requirement; it is measured out of sample,
+                                     # member by member, against min(R_i(s), I_i(s)) (q3/settlement.py).
+                                     # "expectation" (extra experiment, Round 2 feedback E5c): E_s[V_i(s)] <=
+                                     # E_s[O_i(s)] + sigma_i for every member. Ignored when bb = "none".
+    ir_penalty: float = 100.0        # DKK per DKK of IR slack sigma_i (one slack per member)
     mip_focus: int = 1               # Gurobi MIPFocus (1: find feasible solutions first)
     contract: dict = field(default_factory=dict)   # overrides for evaluate.contract_terms: alpha, beta, cap_factor
 
     def check(self):
         assert self.risk in ("neutral", "cvar") and self.cap in ("penalty", "chance")
-        assert self.bb in ("expectation", "scenario", "none")
+        assert self.chance_on in ("budget", "cap")
+        assert self.bb in ("expectation", "scenario", "none") and self.ir in ("expectation", "none")
         assert 0 < self.cvar_alpha < 1 and 0 <= self.cvar_weight <= 1 and 0 <= self.epsilon <= 1
 
 
@@ -89,12 +102,19 @@ def _q2():
 
 
 def pool_files(set_name: str) -> list[Path]:
-    """Every price vector already found for ``set_name`` (pooled multi-start): all solved runs of that scenario set
-    and, for in5, the archived N = 5 vectors in data/n5_vectors. A price vector is a valid start for any variant."""
-    from .paths import Q3_DATA_DIR, RESULTS_DIR
-    files = sorted((RESULTS_DIR / "sdp").glob(f"*_{set_name}_bb-*/prices.json"))
-    if set_name == "in5":
-        files += sorted((Q3_DATA_DIR / "n5_vectors").glob("*.json"))
+    """Every price vector already found for the nested in-sample sets (pooled multi-start): all solved runs and N-study
+    runs of in5 and in10 (in5 is nested in in10, so a vector found on one is a natural start on the other). A price
+    vector is a valid start for any variant; each candidate is projected on the bounds of the run and solved once in
+    phase 1, and the best complete solution starts the MILP. The archived November N = 5 vectors (data/q3/n5_vectors)
+    were found with the old bounds [-15, 15] and are no longer used."""
+    from .paths import RESULTS_DIR
+    sets = {set_name} | ({"in5", "in10"} if set_name in ("in5", "in10") else set())
+    files = []
+    for s in sorted(sets):
+        files += sorted((RESULTS_DIR / "sdp").glob(f"*_{s}_bb-*/prices.json"))
+        n = s[2:]
+        if n.isdigit():
+            files += sorted((RESULTS_DIR / "nstudy").glob(f"N{n}/prices.json"))
     return files
 
 
@@ -136,6 +156,20 @@ def _start_prices(cfg: SDPConfig):
     return cands or None
 
 
+def price_bounds(base, cfg: SDPConfig) -> tuple[float, float]:
+    """Bounds of the internal price, as in Question 2 (eq. 46 of the report):
+
+        0 <= x_t <= max_t p_t + (1 - beta) tau_imp + alpha     (12.625 DKK/kWh in the base case)
+
+    A non-negative price does not pay batteries to cycle or loads to consume above their reference; the upper bound
+    is the marginal cost of an imported kWh in either tariff tier. Both follow the contract terms of the run
+    (``cfg.contract``), so a penalty of 3 DKK/kWh gives an upper bound of 5.625 DKK/kWh."""
+    if cfg.price_ub is not None:
+        return float(cfg.price_lb), float(cfg.price_ub)
+    k = contract_terms(base, **cfg.contract)
+    return float(cfg.price_lb), float(np.max(k["p"]) + (1 - k["beta"]) * k["tau_imp"] + k["alpha"])
+
+
 def build(base, scenarios: list[dict], cfg: SDPConfig):
     """Build (not solve) the SDP model. Returns (model, handles)."""
     import gurobipy as gp
@@ -150,7 +184,8 @@ def build(base, scenarios: list[dict], cfg: SDPConfig):
     m.Params.Threads = cfg.threads
     m.Params.Seed = cfg.seed
     m.Params.MIPFocus = cfg.mip_focus
-    x = m.addVars(T, lb=cfg.price_lb, ub=cfg.price_ub, name="price")
+    lb, ub = price_bounds(base, cfg)
+    x = m.addVars(T, lb=lb, ub=ub, name="price")
 
     datasets = [scenario_data(base, s) for s in scenarios]
     pis = [float(s["probability"]) for s in scenarios]
@@ -162,21 +197,40 @@ def build(base, scenarios: list[dict], cfg: SDPConfig):
         imp = m.addVars(T, lb=0.0, name=f"P_imp_s{k}")
         exp = m.addVars(T, lb=0.0, name=f"P_exp_s{k}")
         exc = m.addVars(T, lb=0.0, name=f"excess_s{k}")
+        room = m.addVars(T, lb=0.0, name=f"cap_room_s{k}")       # unused cap: Pbar_t + z_t - P^imp_t >= 0
         for t in T:
             m.addConstr(imp[t] - exp[t] == quicksum(b["net"][t] for b in blocks.values()), name=f"balance_s{k}_{t}")
-            m.addConstr(imp[t] <= float(terms["cap"][t]) + exc[t], name=f"cap_s{k}_{t}")
+            m.addConstr(imp[t] + room[t] == float(terms["cap"][t]) + exc[t], name=f"cap_s{k}_{t}")
+            # Meter logic, as Q2 imposes it (binaries/indicators there, SOS1 here: no big-M needed):
+            #  - no simultaneous import and export at the connection point;
+            #  - cap first: an excess z_t > 0 only when the within-cap import fills the cap (room_t = 0),
+            #    so z_t = (P^imp_t - Pbar_t)+ exactly.
+            # Without them the model can meet a budget requirement by paying fictitious tariffs or penalties
+            # (observed with budget balance per scenario: 18.8 kWh of simultaneous import and export).
+            m.addSOS(GRB.SOS_TYPE1, [imp[t], exp[t]])
+            m.addSOS(GRB.SOS_TYPE1, [exc[t], room[t]])
         physical = quicksum(b["physical_cost"] for b in blocks.values())
         external = quicksum(float(terms["p"][t]) * (imp[t] - exp[t])
                             + (1 - terms["beta"]) * (terms["tau_imp"] * (imp[t] - exc[t]) + terms["tau_exp"] * exp[t])
                             + terms["alpha"] * exc[t] for t in T)        # tariff only within the cap (Q1)
         revenue = quicksum(b["payment_linear"] for b in blocks.values())
-        sc.append(dict(data=d, terms=terms, blocks=blocks, imp=imp, exp=exp, exc=exc,
+        sc.append(dict(data=d, terms=terms, blocks=blocks, imp=imp, exp=exp, exc=exc, room=room,
                        physical=physical, external=external, revenue=revenue, cost=physical + external))
 
     expected_cost = quicksum(pi * s["cost"] for pi, s in zip(pis, sc))
-    handles = dict(x=x, scenarios=sc, pis=pis, expected_cost=expected_cost)
+    handles = dict(x=x, scenarios=sc, pis=pis, expected_cost=expected_cost, price_bounds=(lb, ub))
 
-    if cfg.cap == "chance":
+    if cfg.cap == "chance" and cfg.chance_on == "budget":
+        # Chance constraint on the manager's DAILY budget (the requirement that has no price): budget balance holds
+        # only in expectation, so single days can end in deficit. y_s = 0 forces a non-negative budget in scenario s
+        # (indicator constraint, no big-M), and the scenarios allowed a deficit have total probability <= epsilon.
+        # With epsilon = 0 and budget balance in expectation, every scenario balances exactly (BB per scenario).
+        y = m.addVars(len(sc), vtype=GRB.BINARY, name="exempt")
+        for k, s in enumerate(sc):
+            m.addConstr((y[k] == 0) >> (s["revenue"] - s["external"] >= 0), name=f"no_deficit_s{k}")
+        m.addConstr(quicksum(pi * y[k] for k, pi in enumerate(pis)) <= cfg.epsilon + 1e-9, name="chance_budget")
+        handles["exempt"] = y
+    elif cfg.cap == "chance":
         y = m.addVars(len(sc), vtype=GRB.BINARY, name="exempt")
         for k, s in enumerate(sc):
             for t in T:
@@ -204,6 +258,23 @@ def build(base, scenarios: list[dict], cfg: SDPConfig):
     handles["bb_slack"] = bb_slack
     bb_pen = cfg.bb_penalty * quicksum(rp + rn for rp, rn in bb_slack) if bb_slack else 0.0
 
+    # Individual rationality in expectation, one slack per member (soft): the expected private cost of member i
+    # (its dual objective by strong duality, linear) may exceed its expected best outside option only by sigma_i,
+    # which is penalised at ir_penalty DKK per DKK. With a penalty far above any welfare cost of meeting IR, the
+    # slacks are zero whenever IR can be met, and positive slacks name the blocking members and their shortfall.
+    ir_pen = 0.0
+    if cfg.ir == "expectation" and cfg.bb != "none":
+        from .outside import base_shares, outside_options
+        shares = base_shares()
+        outside = [outside_options(s["data"], s["terms"], shares) for s in sc]
+        ids = list(sc[0]["blocks"])
+        sigma = m.addVars(ids, lb=0.0, name="ir_slack")
+        for i in ids:
+            m.addConstr(quicksum(pi * s["blocks"][i]["private_cost_linear"] for pi, s in zip(pis, sc))
+                        <= sum(pi * o[i]["best"] for pi, o in zip(pis, outside)) + sigma[i], name=f"ir_{i}")
+        handles.update(ir_slack=sigma, outside=outside)
+        ir_pen = cfg.ir_penalty * quicksum(sigma[i] for i in ids)
+
     if cfg.risk == "cvar":
         eta = m.addVar(lb=-GRB.INFINITY, name="VaR")
         u = m.addVars(len(sc), lb=0.0, name="cvar_excess")
@@ -211,9 +282,9 @@ def build(base, scenarios: list[dict], cfg: SDPConfig):
             m.addConstr(u[k] >= s["cost"] - eta, name=f"cvar_s{k}")
         cvar = eta + (1.0 / (1 - cfg.cvar_alpha)) * quicksum(pi * u[k] for k, pi in enumerate(pis))
         handles.update(eta=eta, u=u, cvar=cvar)
-        m.setObjective((1 - cfg.cvar_weight) * expected_cost + cfg.cvar_weight * cvar + bb_pen, GRB.MINIMIZE)
+        m.setObjective((1 - cfg.cvar_weight) * expected_cost + cfg.cvar_weight * cvar + bb_pen + ir_pen, GRB.MINIMIZE)
     else:
-        m.setObjective(expected_cost + bb_pen, GRB.MINIMIZE)
+        m.setObjective(expected_cost + bb_pen + ir_pen, GRB.MINIMIZE)
     m.update()
     return m, handles
 
@@ -223,7 +294,7 @@ def set_start(m, handles, prices) -> dict:
     with HiGHS by q3.follower_lp) and the community flows. Gurobi completes the dual variables itself."""
     if prices is None:
         return {"warm_start": "none"}
-    prices = np.asarray(prices, dtype=float)
+    prices = np.clip(np.asarray(prices, dtype=float), *handles["price_bounds"])
     for t in range(24):
         handles["x"][t].Start = float(prices[t])
     for s in handles["scenarios"]:
@@ -237,6 +308,7 @@ def set_start(m, handles, prices) -> dict:
             s["imp"][t].Start = float(resp["imports"][t])
             s["exp"][t].Start = float(resp["exports"][t])
             s["exc"][t].Start = float(resp["excess"][t])
+            s["room"][t].Start = float(s["terms"]["cap"][t] + resp["excess"][t] - resp["imports"][t])
     m.update()
     return {"warm_start_prices": prices.tolist()}
 
@@ -250,6 +322,7 @@ def two_phase_start(m, handles, candidates, cfg: SDPConfig) -> dict:
     as a MIP start. Phase 2: free the prices and pass the COMPLETE best phase-1 solution as MIP start. If no phase 1
     finds a solution, fall back to the partial start of the first candidate.
     """
+    from gurobipy import GRB
     if not candidates:
         return {"warm_start": "none"}
     if isinstance(candidates, np.ndarray):
@@ -259,13 +332,32 @@ def two_phase_start(m, handles, candidates, cfg: SDPConfig) -> dict:
     tol = (m.Params.FeasibilityTol, m.Params.IntFeasTol, m.Params.NumericFocus)
     m.Params.FeasibilityTol, m.Params.IntFeasTol, m.Params.NumericFocus = 1e-9, 1e-9, 2
     m.Params.TimeLimit = min(cfg.start_time_limit, cfg.time_limit)
-    best, tried = None, []
+    best, tried, seen = None, [], set()
+    lb, ub = handles["price_bounds"]
     for label, prices in candidates:
+        raw = np.asarray(prices, dtype=float)
+        prices = np.clip(raw, lb, ub)               # a start outside the Q2 bounds is projected onto them
+        sig = tuple(np.round(prices, 6))
+        if sig in seen:                             # two candidates that coincide after projection: solve once
+            continue
+        seen.add(sig)
+        if np.any(np.abs(prices - raw) > 1e-9):
+            label = f"{label} (clipped to [{lb:g}, {ub:g}])"
         for t in range(24):
             x[t].LB = x[t].UB = float(prices[t])
         m.reset()
         m.optimize()
         rec = {"start": label, "status": int(m.Status), "runtime_s": float(m.Runtime)}
+        if m.Status in (GRB.INFEASIBLE, GRB.INF_OR_UNBD):
+            # The tight phase-1 tolerances (1e-9) can reject a start whose constraints hold only up to rounding, e.g.
+            # a price vector whose daily budget is exactly zero (chance constraint with epsilon = 0). The MILP itself
+            # runs at the default tolerances, so a start that is feasible at those tolerances is a valid MIP start.
+            m.Params.FeasibilityTol, m.Params.IntFeasTol, m.Params.NumericFocus = tol
+            m.reset()
+            m.optimize()
+            rec.update(status=int(m.Status), runtime_s=rec["runtime_s"] + float(m.Runtime),
+                       retried_default_tolerances=True)
+            m.Params.FeasibilityTol, m.Params.IntFeasTol, m.Params.NumericFocus = 1e-9, 1e-9, 2
         if m.SolCount > 0:
             rec["objective"] = float(m.ObjVal)
             if best is None or m.ObjVal < best[0]:
@@ -335,6 +427,7 @@ def solve(base, scenarios: list[dict], cfg: SDPConfig, out_dir: Path | None = No
     start_info = two_phase_start(m, h, _start_prices(cfg), cfg)
     m.optimize()
     report = {"config": asdict(cfg), "N": len(scenarios), "status": int(m.Status), "solutions": int(m.SolCount),
+              "price_bounds": list(h["price_bounds"]),
               "runtime_s": float(m.Runtime), "build_s": build_time, **model_size(m), **start_info}
     report["total_runtime_s"] = report["runtime_s"] + start_info.get("phase1_runtime_s", 0.0)
     if m.SolCount == 0:
@@ -345,20 +438,32 @@ def solve(base, scenarios: list[dict], cfg: SDPConfig, out_dir: Path | None = No
                       expected_cost=float(h["expected_cost"].getValue()), prices=x.tolist(),
                       bb_residual=float(sum(rp.X + rn.X for rp, rn in h["bb_slack"])))
         report.update(kkt_residuals(m, h))
+        if "ir_slack" in h:
+            report["ir_slack"] = {i: float(v.X) for i, v in h["ir_slack"].items()}
+            report["ir_slack_total"] = float(sum(report["ir_slack"].values()))
+            report["ir_members_with_slack"] = int(sum(v > 1e-6 for v in report["ir_slack"].values()))
         if "cvar" in h:
             report.update(cvar=float(h["cvar"].getValue()), var=float(h["eta"].X))
         rows = []
         for k, s in enumerate(h["scenarios"]):
             exc = np.array([s["exc"][t].X for t in range(24)])
             imp = np.array([s["imp"][t].X for t in range(24)])
+            exp = np.array([s["exp"][t].X for t in range(24)])
+            cap = np.asarray(s["terms"]["cap"], dtype=float)
             rows.append({"scenario": k, "probability": h["pis"][k], "cost": s["cost"].getValue(),
                          "physical": s["physical"].getValue(), "external": s["external"].getValue(),
                          "revenue": s["revenue"].getValue(),
                          "budget_surplus": s["revenue"].getValue() - s["external"].getValue(),
                          "penalty": s["terms"]["alpha"] * exc.sum(), "exceedance_kWh": exc.sum(),
                          "hours_above_cap": int((exc > 1e-6).sum()), "peak_import_kW": imp.max(),
+                         # post-solve checks (no binaries in the model): the meter must not import and export in
+                         # the same hour, and the excess must equal (import - cap)+; both are 0 at a correct solution
+                         "simultaneous_kWh": float(np.minimum(imp, exp).sum()),
+                         "excess_mismatch_kWh": float(np.abs(exc - np.maximum(imp - cap, 0.0)).max()),
                          "exempt": int(round(h["exempt"][k].X)) if "exempt" in h else 0})
         report["in_sample"] = rows
+        report["max_simultaneous_kWh"] = max(r["simultaneous_kWh"] for r in rows)
+        report["max_excess_mismatch_kWh"] = max(r["excess_mismatch_kWh"] for r in rows)
         if out_dir is not None:
             out_dir.mkdir(parents=True, exist_ok=True)
             pr.save_prices(x, out_dir / "prices.json", {"model": cfg.name, "N": len(scenarios)})

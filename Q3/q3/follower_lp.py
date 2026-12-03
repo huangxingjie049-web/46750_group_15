@@ -288,3 +288,32 @@ def reference_cost(m, p, tau_imp: float, tau_exp: float) -> float:
     lp.add_cost(cost)
     x = lp.solve()
     return float(sum(v * x[j] for j, v in cost.items()))
+
+
+def individual_cost(m, p, cap_i, tau_imp: float, tau_exp: float, beta: float, alpha: float) -> float:
+    """Cost of one member alone under an INDIVIDUAL contract (model I of Q1), DKK:
+
+        min sum_t [ c P_t + cL (d+_t + d-_t) + (p_t + (1 - beta) tau_imp) Icap_t + (p_t + alpha) X_t
+                    - (p_t - (1 - beta) tau_exp) E_t ]
+        s.t. q_t = Icap_t + X_t - E_t,   0 <= Icap_t <= cap_i,t,   X_t, E_t >= 0,
+
+    with cap_i,t = kappa_i Pbar_t the member's share of the community cap. Within-cap imports pay the discounted
+    tariff, imports above the cap the day-ahead price plus the penalty (Q1, eqs. 16a-16e). Since alpha exceeds the
+    discounted import tariff, the cap is used first. Used, with ``reference_cost``, for the outside option
+    min(R_i, I_i) of individual rationality."""
+    lp = LP()
+    blk = add_member(lp, m)
+    icap = lp.var(T, ub=np.asarray(cap_i, dtype=float)); x = lp.var(T); exp = lp.var(T)
+    cost = dict(blk.physical)
+    for t in range(T):
+        row = {int(icap[t]): -1.0, int(x[t]): -1.0, int(exp[t]): 1.0}
+        for j, v in blk.q[t].items():
+            _add(row, j, v)
+        lp.row(row, lo=0.0, hi=0.0)
+        _add(cost, int(icap[t]), p[t] + (1 - beta) * tau_imp)
+        _add(cost, int(x[t]), p[t] + alpha)
+        _add(cost, int(exp[t]), -(p[t] - (1 - beta) * tau_exp))
+    lp.add_cost(cost)
+    sol = lp.solve()
+    return float(sum(v * sol[j] for j, v in cost.items()))
+

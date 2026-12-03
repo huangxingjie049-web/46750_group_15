@@ -99,4 +99,5 @@ def summarize(df: pd.DataFrame, cols=("J", "regret", "penalty", "exceedance_kWh"
                   "q95": np.quantile(v, 0.95), "max": v.max(), "cvar90_upper": tail.mean()}
     s = pd.DataFrame(out).T
     s.attrs["share_of_scenarios_with_exceedance"] = float((df["exceedance_kWh"] > HOUR_TOL).mean())
+    s.attrs["share_of_scenarios_with_deficit"] = float((df["budget_surplus"] < -1e-6).mean())
     return s

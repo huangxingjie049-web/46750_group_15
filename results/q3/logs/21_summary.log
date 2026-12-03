@@ -1,0 +1,29 @@
+                                       run  objective   gap  runtime_s  oos_J_mean  oos_regret_mean  oos_regret_cvar90_upper  oos_share_exceed  oos_budget_surplus_mean  ir_members_worse
+          SDP_CC_eps0.2_in5_bb-expectation    370.385 0.001   1337.076     374.941            0.814                    5.321              0.03                   -0.756                 8
+         SDP_CC_eps0.3_in10_bb-expectation    376.143 0.001    454.715     374.544            0.417                    1.787              0.00                   -0.524                 7
+          SDP_CC_eps0.4_in5_bb-expectation    370.385 0.001   1421.608     374.941            0.814                    5.321              0.03                   -0.756                 8
+          SDP_CC_eps0.6_in5_bb-expectation    370.385 0.001   1136.907     374.941            0.814                    5.321              0.03                   -0.756                 8
+           SDP_CC_eps0_in10_bb-expectation    378.356 0.006   2046.964     374.544            0.417                    1.787              0.00                    1.689                 8
+            SDP_CC_eps0_in5_bb-expectation    370.899 0.002   1526.794     376.414            2.287                   16.457              0.12                   -2.161                 8
+     SDP_CVaR_a0.4_w0.5_in5_bb-expectation    372.471 0.000    808.001     374.941            0.814                    5.321              0.03                   -0.756                 7
+     SDP_CVaR_a0.6_w0.5_in5_bb-expectation    372.874 0.000    709.369     374.941            0.814                    5.321              0.03                   -0.756                 8
+     SDP_CVaR_a0.8_w0.5_in5_bb-expectation    372.925 0.000    798.077     374.941            0.814                    5.321              0.03                   -0.756                 7
+    SDP_CVaR_a0.9_w0.01_in5_bb-expectation    370.436 0.001    769.038     374.941            0.814                    5.321              0.03                   -0.756                 8
+    SDP_CVaR_a0.9_w0.25_in5_bb-expectation    371.655 0.001    935.328     374.941            0.814                    5.321              0.03                   -0.756                 8
+    SDP_CVaR_a0.9_w0.5_in10_bb-expectation    385.838 0.001    254.786     374.544            0.417                    1.787              0.00                   -0.524                 7
+     SDP_CVaR_a0.9_w0.5_in5_bb-expectation    372.925 0.000   1117.103     374.941            0.814                    5.321              0.03                   -0.756                 8
+SDP_CVaR_a0.9_w0.5_pen3_in5_bb-expectation    374.555 0.005   1801.775     374.797            1.036                    3.088              0.66                    1.429                 8
+    SDP_CVaR_a0.9_w0.75_in5_bb-expectation    374.195 0.000    665.563     374.941            0.814                    5.321              0.03                   -0.756                 8
+       SDP_CVaR_a0.9_w1_in5_bb-expectation    375.465 0.000    583.805     374.941            0.814                    5.321              0.03                   -0.756                 8
+             SDP_E_expected_bb-expectation    372.184 0.000    219.620     376.587            2.460                   10.241              0.48                   -2.948                 8
+      SDP_E_expected_bb-expectation_ir-exp   1486.918 0.750   1020.367     388.471           14.343                   43.274              0.77                   -4.721                 7
+                    SDP_E_expected_bb-none    372.162 0.000      0.233     378.435            4.308                   27.693              0.48                  158.967                13
+                 SDP_E_in10_bb-expectation    376.143 0.001    945.883     374.544            0.417                    1.787              0.00                   -0.524                 7
+                        SDP_E_in10_bb-none    376.110 0.000     62.584     374.544            0.417                    1.787              0.00                   28.187                 9
+                  SDP_E_in5_bb-expectation    370.385 0.001    899.306     374.941            0.814                    5.321              0.03                   -0.756                 8
+           SDP_E_in5_bb-expectation_ir-exp   1582.457 0.766   2914.821     388.309           14.182                   42.962              0.77                   -7.187                 7
+                         SDP_E_in5_bb-none    370.385 0.001     43.039     374.544            0.417                    1.787              0.00                   28.187                 9
+             SDP_E_pen3_in5_bb-expectation    380.655 0.028   1501.371     385.247           11.487                   15.412              1.00                   -1.653                 9
+                    SDP_E_pen3_in5_bb-none    370.191 0.001    238.177     374.169            0.409                    1.787              0.66                  111.075                10
+
+written: C:\GitHub\OPT_assignment2_Q3\46750_group_15\results\q3\q3_summary.csv

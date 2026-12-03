@@ -153,7 +153,7 @@ def _clipped_labels(ax, hours, series, ymax):
     for x, color in series:
         for t in np.flatnonzero(x > ymax):
             k = stack.get(t, 0)
-            ax.text(t - 0.65, ymax - 0.12 - 0.42 * k, f"{x[t]:.2f}", ha="right", va="top", fontsize=6.3, color=color)
+            ax.text(t, ymax - 0.12 - 0.42 * k, f"{x[t]:.2f}", ha="center", va="top", fontsize=6.0, color=color)
             stack[t] = k + 1
 
 
@@ -162,7 +162,7 @@ def prices(runs: list[Path], out: Path = FIG_DIR / "q3_prices", ymax: float = 6.
     (b) if the N = 5 runs exist: the three price vectors that are equivalent in sample (A, B, C), hours 12-23."""
     sdp = sdp or SDP
     plt = _plt()
-    eq = n5_vectors() if sdp != Path("-") else []
+    eq = []        # panel (b) of the November report (n5_vectors) retired: the N = 5 runs now agree in hours 0-18
     two = len(eq) >= 2
     fig, axes = plt.subplots(1, 2 if two else 1, figsize=(7.2 if two else 6.6, 2.9), layout="constrained",
                              gridspec_kw={"width_ratios": [1.6, 1]} if two else None)
@@ -416,12 +416,14 @@ def n_timing(summary_csv: Path, out: Path = FIG_DIR / "q3_n_timing") -> Path:
     c, cb, cg = COLORS["SDP_E"], COLORS["DP_BB"], MUTED
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8), layout="constrained")
     ax = axes[0]
-    ax.plot(d.N, d.objective, marker="s", color=c, linestyle="--", label="in sample (model)")
+    ins = "in_J_mean" if "in_J_mean" in d else "objective"      # re-evaluated with the optimistic rule
+    ax.plot(d.N, d[ins], marker="s", color=c, linestyle="--", label="in sample")
     ax.plot(d.N, d.oos_J_mean, marker="o", color=c, label="out of sample")
     if best is not None:
-        ax.plot(best.N, best.objective, marker="D", linestyle="none", color=cg, markerfacecolor="white",
-                label="best known, in sample")
-        ax.plot(best.N, best.oos_J_mean, marker="D", linestyle="none", color=cg, label="best known, out of sample")
+        ax.plot(best.N, best["in_J_mean"] if "in_J_mean" in best else best.objective, marker="D", linestyle="none",
+                color=cg, markerfacecolor="white",
+                label="main runs, in sample")
+        ax.plot(best.N, best.oos_J_mean, marker="D", linestyle="none", color=cg, label="main runs, out of sample")
     if base is not None:
         ax.axhline(base.J.mean(), color=cb, linewidth=1.0, linestyle=":", label=LABELS["DP_BB"] + ", out of sample")
     ax.set_ylabel("expected cost (DKK)", fontsize=7.5, color=MUTED)

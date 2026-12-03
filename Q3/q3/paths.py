@@ -38,6 +38,7 @@ def describe() -> str:
     return f"Q1: {rel(Q1_DIR)}   Q2: {rel(Q2_DIR)}"
 Q3_DATA_DIR = REPO_ROOT / "data" / "q3"
 Q2_DP_START = REPO_ROOT / "results" / "q2" / "recorded" / "dp_bb_start.sol"
+Q1_SHARES = _pick("Q3_Q1_SHARES", REPO_ROOT / "results" / "q1" / "minimum" / "shares.json")   # kappa_i of model I
 RESULTS_DIR = _pick("Q3_RESULTS_DIR", REPO_ROOT / "results" / "q3")
 SCENARIO_DIR = RESULTS_DIR / "scenarios"
 FIGURES_DIR = _pick("Q3_FIGURES_DIR", RESULTS_DIR / "figures")

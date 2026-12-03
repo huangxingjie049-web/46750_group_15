@@ -31,6 +31,7 @@ Repository root
 │   │   ├── follower_lp.py           fixed-price best responses (HiGHS), selection and central dispatch
 │   │   ├── evaluate.py              settlement, DSO metrics and regret
 │   │   ├── sdp.py                   parametrized Gurobi model, warm starts and KKT residuals
+│   │   ├── outside.py               outside options min(R, I) per member and scenario
 │   │   ├── settlement.py            individual rationality and zero-sum fixed transfers
 │   │   ├── figures.py               report figures from saved results
 │   │   ├── prices.py                C and DP price vectors
@@ -38,104 +39,117 @@ Repository root
 │   └── tests/test_q3.py
 ├── data/q3/
 │   ├── preference_uncertainty_params.json
-│   └── n5_vectors/
+│   └── n5_vectors/             November 2026 archive (not used in the report)
 └── results/q3/
     ├── scenarios/              generated scenario sets (part of the deliverable)
     ├── sdp/                    model runs and evaluations
     ├── nstudy/                 scenario-count study
     ├── figures/                report figures (PDF + PNG)
     ├── logs/                   one log per experiment
-    ├── recorded/               archived outputs used for the report
+    ├── recorded/               November 2026 archive (not used in the report)
+    ├── selection_in10_on_val100_seed500.csv   selection by validation (step 22)
+    ├── regret_by_deviation.csv               Table tab:q3_deviation (step 24)
     └── q3_summary.csv          all models in one table
 ```
 
 ## Reproduce everything with one command
 
-`Q3/experiments.py` runs the numbered experiments in order (about 9–10 h on a 16-thread laptop), writes one log per step to `results/q3/logs/`, and stops at the first failing step. Run the commands from the repository root. The full run uses the Q1 base-case outputs in `results/q1/base_case/C/`.
+`Q3/experiments.py` runs the 24 numbered experiments in order (about 9 h on a 16-thread laptop with Gurobi 13; the time limits dominate), writes one log per step to `results/q3/logs/`, and stops at the first failing step. Run the commands from the repository root after the Q1 base case (`results/q1/base_case/C/` and `results/q1/minimum/shares.json`).
 
 ```powershell
-python Q3/experiments.py --dry-run           # print the plan
+python Q3/experiments.py --dry-run           # print the plan with the exact commands
 python Q3/experiments.py                     # run the full suite
-python Q3/experiments.py --from 12            # resume at step 12
-python Q3/experiments.py --only 12            # run step 12 only
-python Q3/experiments.py --recorded-figures   # redraw from archived outputs
+python Q3/experiments.py --from 12           # resume at step 12
+python Q3/experiments.py --only 12           # run step 12 only
 ```
 
-Warm-start candidates that do not exist yet are skipped. The N = 5 and N = 10 models can use `--warm pool:in5` or `--warm pool:in10`. The pool includes existing price vectors in `results/q3/sdp/` and, for N = 5, the archived vectors in `data/q3/n5_vectors/`. The candidates are evaluated at fixed prices, and the best complete solution starts the MILP (pooled multi-start). `Q3/experiments.py --dry-run` prints the exact commands. When running a single step, make sure its prerequisite outputs are available.
+Warm starts: `--warm pool:in5` / `pool:in10` pools every price vector already saved for the in-sample sets (`results/q3/sdp/*_in5_bb-*`, `*_in10_bb-*` and `results/q3/nstudy/N*/`). Each candidate is clipped to the price bounds, duplicates are removed, the prices are fixed and the members' responses solved (phase 1); the best complete solution starts the full MILP (phase 2). Candidates that do not exist yet are skipped, so the order of the steps matters. A candidate that phase 1 declares infeasible under its tight tolerances (1e-9) is retried once with the default tolerances.
 
-`data/q3/n5_vectors/{A,B,C,D}.json` archives four N = 5 price vectors returned by different runs (12–14 Nov). A, B and C have the same in-sample cost in every scenario (370.626 DKK) but very different out-of-sample regret. D (370.385 DKK) is the best solution found. `python Q3/run_q3.py select --oos` evaluates them in sample, on the validation scenarios (the N = 10 set without the N = 5 set), and out of sample (Section 3.4).
+## Check the results without solving
+
+All outputs of the 24 steps are saved in `results/q3/` (about 40 MB), so the report can be checked without rerunning the models. These commands only read the saved results and run in seconds without Gurobi:
+
+```powershell
+python Q3/run_q3.py summary      # rebuild results/q3/q3_summary.csv from every solve.json and evaluation
+python Q3/run_q3.py figures      # redraw every report figure and results/q3/regret_by_deviation.csv
+```
+
+The price vector of each run is in `results/q3/sdp/<run>/prices.json`; its solver status, objective, bound and gap are in `solve.json`; its out-of-sample results are in `eval_oos/summary.csv`.
 
 ## Where each number of the report comes from
 
-| Report (Section 3) | Content | File (written by the commands below) |
+| Report (Section 3) | Content | Files (written by the steps below) |
 |---|---|---|
-| 3.1, Table `tab:q3_baseline`, Figure `fig:q3_baseline` | DP and DP^BB out of sample | `results/q3/sdp/SDP_E_expected_bb-{none,expectation}/`, `results/q3/figures/q3_baseline_imports.pdf` |
-| 3.2, Table `tab:q3_sdp`, Figures `fig:q3_prices`, `fig:q3_regret` | SDP^E, N = 5 and 10 | `results/q3/q3_summary.csv`, `results/q3/figures/q3_prices.pdf`, `results/q3/figures/q3_regret_ecdf.pdf` |
-| 3.3, Table `tab:q3_risk` (and appendix `tab:q3_risk_sweep`) | SDP^CVaR, SDP^CC, penalty 10 and 3 | `results/q3/q3_summary.csv`, `results/q3/sdp/<run>/` |
-| 3.4, Figure `fig:q3_n` | Accuracy against performance over N | `results/q3/nstudy/summary.csv`, `results/q3/figures/q3_n_timing.pdf` |
-| 3.4, Table `tab:q3_n5` | Near-optimal N = 5 vectors x^(1)–x^(4) in `data/q3/n5_vectors/{A,B,C,D}.json` | `results/q3/selection_in5_on_in10.csv` |
-| 3.5, Table `tab:q3_deviation` | Regret grouped by the deviation of the daily reference energy | `results/q3/regret_by_deviation.csv` |
-| Appendix, `tab:q3_indifference`, `tab:q3_size` | Selection rules, model size | `results/q3/sdp/<run>/eval_oos/metrics_{rule}.csv`, `results/q3/sdp/<run>/solve.json` |
+| 3.1, Tables `tab:q3_baseline`, `tab:q3_members`, Figure `fig:q3_baseline` | DP and DP^BB out of sample, IR by member type | `results/q3/sdp/SDP_E_expected_bb-{none,expectation}/` (`eval_oos/`, `ir_oos_members.csv`), `results/q3/figures/q3_baseline_imports.pdf` |
+| 3.2, Table `tab:q3_sdp`, Figures `fig:q3_prices`, `fig:q3_regret` | SDP^E, N = 5 and 10, cost components, IR | `results/q3/q3_summary.csv`, `results/q3/sdp/SDP_E_in{5,10}_bb-*/`, `results/q3/figures/q3_prices.pdf`, `q3_regret_ecdf.pdf` |
+| 3.3, Table `tab:q3_risk` | CVaR, chance constraint on the daily budget, penalty 3 | `results/q3/q3_summary.csv`, `results/q3/sdp/SDP_{CVaR,CC}_*`, `SDP_E_pen3_*` |
+| 3.4, Table `tab:q3_n`, Figure `fig:q3_n` | Nested N study, near-optimal N = 10 vectors | `results/q3/nstudy/summary.csv`, `results/q3/nstudy/N*/`, `results/q3/figures/q3_n_timing.pdf` |
+| 3.4, selection by validation | Four candidates on an independent validation set (seed 500) | `results/q3/selection_in10_on_val100_seed500.csv`, `results/q3/scenarios/val100_seed500.json` |
+| 3.5, Table `tab:q3_deviation`; IR in the model | Regret by demand deviation; extra IR experiment | `results/q3/regret_by_deviation.csv`; `results/q3/sdp/*_ir-exp/` |
+| Appendix, `tab:q3_indifference`, `tab:q3_size`, `tab:q3_risk_sweep` | Selection rules, model size, all stochastic runs | `results/q3/sdp/<run>/eval_oos/metrics_{rule}.csv`, `results/q3/sdp/<run>/solve.json`, `results/q3/q3_summary.csv` |
 
-`q3_n_study.pdf`, `q3_penalty.pdf` and `q3_prices_cap_only.pdf` are also produced in `results/q3/figures/`. The archived outputs from the final run (15 Nov, pooled multi-start, with the N study on 16 Nov) are under `results/q3/recorded/`. The archived-figure command writes to `results/q3/recorded_review/figures/`.
+`results/q3/recorded/` and `data/q3/n5_vectors/` archive the November 2026 run (formative assessment, price bounds [-15, 15]); they are superseded by the December results above and are not used in the report.
 
 ## Experiments — one command each (run from the repository root)
 
-Later runs can use earlier price vectors as warm starts (`--warm`). Step 19 uses the DP^BB prices from step 04. Steps 20 and 21 use saved solve outputs. Times below are estimates from a 16-thread laptop with Gurobi 13.
-
 | # | Experiment (report section) | Command | Time |
 |---|---|---|---|
-| E0 · 01 | Scenario sets and checks (3.1, 3.4) | `python Q3/experiments.py --only 1` | s |
-| E0 | Evaluator validation at θ = 1 (3.1) | `python Q3/run_q3.py validate` | s |
-| E0 | SDP validation: DP = C, identical copies (3.1) | `python Q3/run_q3.py sdp-validate` | s |
-| E1 · 02 | Q1/Q2 price vectors out of sample (3.1, appendix) | `python Q3/experiments.py --only 2` | ~2 min |
-| E2 · 03 | Deterministic baseline DP, cap only (3.1) | `python Q3/experiments.py --only 3` | ~1 min |
-| E2 · 04 | Deterministic baseline DP^BB (3.1) | `python Q3/experiments.py --only 4` | ~15 min |
-| E3 · 05 | SDP^E, N = 5, cap only (3.2, 3.4) | `python Q3/experiments.py --only 5` | ~5 min |
-| E3 · 06 | SDP^E, N = 10, cap only (3.4) | `python Q3/experiments.py --only 6` | ~5 min |
-| E3 · 07 | SDP^E, N = 5, BB in expectation (3.2) | `python Q3/experiments.py --only 7` | ~35 min |
-| E4 · 08 | SDP^CVaR, α = 0.9, w = 0.5 (3.3) | `python Q3/experiments.py --only 8` | ~30 min |
-| E4 · 09 | SDP^CVaR sweep over w at α = 0.9 (3.3, 3.4) | `python Q3/experiments.py --only 9` | ~50 min |
-| E4 · 10 | SDP^CVaR sweep over α at w = 0.5 (3.4) | `python Q3/experiments.py --only 10` | ~40 min |
-| E5 · 11 | SDP^CC sweep over ε, N = 5 (3.3, 3.4) | `python Q3/experiments.py --only 11` | ~50 min |
-| E5 · 12 | SDP^CC sweep over ε, N = 10 (3.3, 3.4) | `python Q3/experiments.py --only 12` | ~2 h |
-| E3 · 13 | SDP^E, N = 10, BB in expectation (3.2, 3.4) | `python Q3/experiments.py --only 13` | ~25 min |
-| E4 · 14 | SDP^CVaR, N = 10 (3.4) | `python Q3/experiments.py --only 14` | ~25 min |
-| E5 · 15 | Validation-based choice among the four archived N = 5 price vectors (3.4) | `python Q3/experiments.py --only 15` | ~1 min |
-| E7 · 16 | Penalty α^DSO = 3 DKK/kWh, SDP^E, N = 5 (3.4) | `python Q3/experiments.py --only 16` | ~20 min |
-| E7 · 17 | Penalty 3 DKK/kWh, SDP^CVaR, w = 0.5 | `python Q3/experiments.py --only 17` | ~20 min |
-| E7 · 18 | Penalty 3 DKK/kWh, SDP^CC sweep over ε | `python Q3/experiments.py --only 18` | ~75 min |
-| E7 | Re-evaluate SDP^CC runs with the cap-first tie-break of the optimistic rule | `python Q3/run_q3.py reeval --runs <run-folder-names>` | ~2 min per run |
-| E8 · 19 | Nested N = 1, 2, 5, 10, 20 study with the same start, time limit and gap (3.4) | `python Q3/experiments.py --only 19` | ~1–2 h |
-| E6 · 20 | Summary table of all models | `python Q3/experiments.py --only 20` | s |
-| E6 · 21 | All report figures and regret grouped by demand deviation (3.5) | `python Q3/experiments.py --only 21` | s |
+| 01 | Scenario sets and checks (3.1) | `python Q3/experiments.py --only 1` | s |
+| 02 | C and historical DP prices out of sample (3.1, appendix) | `python Q3/experiments.py --only 2` | ~2 min |
+| 03 | Deterministic DP, cap only (3.1) | `python Q3/experiments.py --only 3` | ~2 min |
+| 04 | Deterministic DP^BB (3.1) | `python Q3/experiments.py --only 4` | ~7 min |
+| 05 | SDP^E, N = 5, cap only (3.2, warm start) | `python Q3/experiments.py --only 5` | ~4 min |
+| 06 | SDP^E, N = 10, cap only (3.2) | `python Q3/experiments.py --only 6` | ~6 min |
+| 07 | SDP^E, N = 5, BB in expectation (3.2) | `python Q3/experiments.py --only 7` | ~17 min |
+| 08 | SDP^CVaR, α = 0.9, w = 0.5, N = 5 (3.3) | `python Q3/experiments.py --only 8` | ~20 min |
+| 09 | SDP^CVaR sweep over w (3.3, appendix) | `python Q3/experiments.py --only 9` | ~55 min |
+| 10 | SDP^CVaR sweep over α (3.3, appendix) | `python Q3/experiments.py --only 10` | ~40 min |
+| 11 | Budget chance constraint, ε = 0.2, 0.4, 0.6, N = 5 (3.3) | `python Q3/experiments.py --only 11` | ~70 min |
+| 12 | SDP^E, N = 10, BB in expectation (3.2, 3.4) | `python Q3/experiments.py --only 12` | ~17 min |
+| 13 | Budget chance constraint, ε = 0 and 0.3, N = 10 (3.3) | `python Q3/experiments.py --only 13` | ~45 min |
+| 14 | SDP^CVaR, N = 10 (3.3) | `python Q3/experiments.py --only 14` | ~5 min |
+| 15 | Penalty 3 DKK/kWh, cap only (3.3) | `python Q3/experiments.py --only 15` | ~5 min |
+| 16 | Penalty 3 DKK/kWh, BB in expectation (3.3) | `python Q3/experiments.py --only 16` | ~25 min |
+| 17 | Penalty 3 DKK/kWh, SDP^CVaR (3.3) | `python Q3/experiments.py --only 17` | ~30 min |
+| 18 | IR in expectation in the model, θ = 1 (3.5, extra) | `python Q3/experiments.py --only 18` | ~17 min |
+| 19 | IR in expectation in the model, N = 5 (3.5, extra) | `python Q3/experiments.py --only 19` | ~50 min |
+| 20 | Nested N study, N = 1, 2, 5, 10, 20 (3.4) | `python Q3/experiments.py --only 20` | ~50 min |
+| 21 | Summary table of all runs | `python Q3/experiments.py --only 21` | s |
+| 22 | Selection among near-optimal vectors on 100 validation scenarios, seed 500 (3.4) | `python Q3/experiments.py --only 22` | ~2 min |
+| 23 | Budget chance constraint, ε = 0, N = 5 (3.3; after step 13) | `python Q3/experiments.py --only 23` | ~26 min |
+| 24 | All report figures and the deviation table (3.1–3.5) | `python Q3/experiments.py --only 24` | s |
+| – | Evaluator validation at θ = 1 (3.1) | `python Q3/run_q3.py validate` | s |
+| – | SDP validation: DP = C, identical copies (3.1) | `python Q3/run_q3.py sdp-validate` | s |
 | T | Tests | `python -m pytest Q3/tests -q` | ~15 s |
 
-`python Q3/run_q3.py <command> --help` lists the available options, including time limit, MIP gap, threads, warm-start candidates, evaluation rules and the budget-balance penalty. `python Q3/run_q3.py nstudy --dry-run` draws and checks the nested scenario sets without solving. With N = 5 equiprobable scenarios, CVaR at α ≥ 0.8 is the worst scenario and the chance constraint can only take ε ∈ {0, 0.2, 0.4, …}.
+Some runs stop at their time limits: ε = 0 in steps 13 and 23, steps 16 and 17 (penalty 3), N = 20 in step 20, and the IR experiments 18–19. `solve.json` stores the status, objective, bound and gap; the report gives these objectives as upper bounds with the MILP gap (`tab:q3_risk_sweep`). `python Q3/run_q3.py <command> --help` lists the options (time limit, gap, threads, warm-start candidates and phase-1 time limit `--start-time-limit`, evaluation rules, `--ir`, `--ir-penalty`, `--penalty`, `--val-seed`).
 
-Each `sdp` run writes to `results/q3/sdp/<run>/`. Its outputs include `solve.json` (configuration, status, objective, bound, gap, runtime, model size, warm start and KKT residuals), `prices.json`, `in_sample.csv`, `eval_<set>/` (in-sample re-evaluation with the optimistic rule), `eval_oos/` (100 out-of-sample scenarios with the selected response rules), and `ir_oos.csv` (individual rationality in expectation and transfers).
+Each `sdp` run writes to `results/q3/sdp/<run>/`: `solve.json` (configuration, status, objective, bound, gap, runtime, model size, phase-1 candidates, KKT residuals, meter checks), `prices.json`, `in_sample.csv`, `eval_<set>/` (in-sample re-evaluation with the optimistic rule), `eval_oos/` (100 out-of-sample scenarios, optimistic, independent and pessimistic rules) and `ir_oos.csv`, `ir_oos_members.csv` (individual rationality against min(R, I) per scenario, member by member, and zero-sum transfers).
 
 Python packages are listed in the root `requirements.txt`. Evaluation and figures use `numpy`, `pandas`, `scipy` and `matplotlib` (HiGHS through SciPy). The pricing models require `gurobipy` with an academic licence that supports their model size.
 
-## Pricing model and solution strategy
+## Pricing model
 
-`Q3/q3/sdp.py` builds one Gurobi model per configuration. It contains one shared price vector, N copies of the 16 KKT systems of Q2, scenario-indexed community balance, cap and costs, and switches for risk (neutral / CVaR), cap (penalty / chance) and budget balance (expectation / scenario / none). Budget balance is elastic. The residual is penalised at 100 DKK/DKK, reported as `bb_residual`, and is 0 in every reported run.
+`Q3/q3/sdp.py` builds one Gurobi model per configuration: one shared price vector, N copies of the 16 KKT systems of Q2 (complementarity as SOS1 pairs, payments by strong duality), and per scenario the community balance, the cap with exceedance, and the meter logic of Q2 (SOS1 on import/export and on within-cap/excess import). Prices are bounded by 0 ≤ x_t ≤ max p_t + (1 − β) τ_imp + α (12.625 DKK/kWh; 5.625 at α = 3), as in Q2. Switches:
 
-The warm start works in two phases. First, the model fixes each candidate price vector and solves with tight tolerances. The KKT systems select the optimistic responses. Then the model frees the prices and passes the best complete phase-1 solution as a MIP start. Several candidates protect against poor incumbents. The first SDP^E run with N = 5 stopped at 371.14 DKK, and the CVaR run later exposed a feasible SDP^E solution with an expected cost of 370.63 DKK.
+- `risk`: `neutral` (expected cost) or `cvar` (`(1 − w) E + w CVaR_α`, Rockafellar–Uryasev)
+- `bb`: `expectation` (base, elastic residual penalised at 100 DKK/DKK, reported as `bb_residual`, zero in every run), `scenario` or `none` (cap only)
+- `chance_on = budget` with `epsilon`: indicator constraints `y_s = 0 ⇒ budget_s ≥ 0`, Σ π_s y_s ≤ ε (no big-M)
+- `ir`: `none` (base; IR measured out of sample) or `expectation` (extra experiment, penalised slack per member)
 
 ## Scenarios and seeds
 
-In the base study, each member's reference profile is `rho_t ** theta`, where `theta ~ Uniform[0.8, 1.2]` (scaled Beta, kappa = 2, mean 1). Draws are independent per member and merged by aligned index. The daily minimum and the hourly bounds follow the profile. `cL` is fixed.
+Each member's reference profile is `rho_t ** theta`, `theta ~ Uniform[0.8, 1.2]` (scaled Beta, kappa = 2, mean 1), drawn independently per member and merged by aligned index; the daily minimum and the hourly bounds follow the profile; `cL` is fixed.
 
 | Set | Size | Seed | Note |
 |---|---|---|---|
-| `in5` | 5 | 1 | First 5 scenarios of `in10` (nested and checked) |
-| `in10` | 10 | 1 | |
-| `oos` | 100 | 1000 | Same set for every model (common random numbers), disjoint from the in-sample sets |
+| `in5`, `in10` | 5, 10 | 1 | `in5` = first 5 scenarios of `in10` |
+| `in1`, `in2`, `in20` | 1, 2, 20 | 1 | N study; prefixes of the draw of 20 (`results/q3/nstudy/scenario_checks.json`) |
+| `oos` | 100 | 1000 | Same set for every model (common random numbers) |
+| `val100_seed500` | 100 | 500 | Independent validation set for the selection step 22 |
 | `expected` | 1 | – | θ = 1, the deterministic baseline |
-| `in1`, `in2`, `in20` | 1, 2, 20 | 1 | N study only (`nstudy`). `in1`, `in2`, `in5` and `in10` are prefixes of `in20`, checked in `results/q3/nstudy/scenario_checks.json`. |
 
-`results/q3/scenario_checks.json` records whether θ is within bounds, the sample mean matches the set mean, each scenario's daily minimum equals its reference energy, stored indices recover the independent draws, and probabilities sum to one.
+`results/q3/scenario_checks.json` records that θ is within bounds, the sample mean matches the set mean, each scenario's daily minimum equals its reference energy, the stored indices recover the independent draws and the probabilities sum to one.
 
 ## Evaluation of a price vector
 
@@ -151,22 +165,12 @@ Metrics per scenario include community cost `J` and its components, `J_C` (centr
 
 ## Model size
 
-Every (member, scenario) pair adds one Q2 KKT system, so model size is linear in N and in the number of members.
-
-| N | Variables | Constraints | SOS1 pairs |
-|---|---|---|---|
-| 1 | 8,016 | 4,488 | 3,480 |
-| 5 | 39,984 | 22,440 | 17,400 |
-| 10 | 79,944 | 44,880 | 34,800 |
-
-Budget balance adds one constraint and two residual variables. CVaR adds N + 1 continuous variables and N constraints. The chance constraint adds N binaries and 24 N + 1 constraints.
+Every (member, scenario) pair adds one Q2 KKT system, so the size is linear in N and in the number of members: 26 + 8,016 N variables, 1 + 4,488 N constraints and 3,528 N SOS1 pairs (N = 10: 80,186 variables, 44,881 constraints, 35,280 SOS1 pairs). Without the budget-balance constraint (cap only) there are 2 variables and 1 constraint fewer. CVaR adds N + 1 continuous variables and N constraints; the budget chance constraint adds N binaries, N indicator constraints and one linear constraint.
 
 ## Validation
 
-- The bridge reproduces the Q1 members exactly at θ = 1.
-- Central dispatch on the expected scenario gives `J = 372.162434 DKK`, equal to Q1 C.
-- The optimistic response at the C dual prices gives `J = 372.162434 DKK`, equal to Q1 C.
-- SDP with N = 1, θ = 1, and cap only (`sdp-validate`) reproduces the C cost and is proven optimal. Three identical copies give the same result.
-- After every solve, `solve.json` reports the largest complementarity product, the largest strong-duality gap and the largest suboptimality of any (member, scenario) against its own LP solved independently with HiGHS.
-- The prices are re-evaluated on the in-sample set with the optimistic rule. The re-evaluated value can only be lower than or equal to the model's value, as printed after each solve.
-- IR at the reported DP prices with θ = 1 gives 7 members worse off than R, compensation of 80.277 DKK and gains of 104.944 DKK (= Q2, Section 2.4).
+- The bridge reproduces the Q1 members exactly at θ = 1, and the Q1 outside options R and I (`tests/test_q3.py`).
+- Central dispatch on the expected scenario and the optimistic response at the C dual prices both give `J = 372.162434 DKK`, equal to Q1 C (`validate`).
+- SDP with N = 1, θ = 1 and cap only reproduces the C cost and is proven optimal; three identical copies give the same result (`sdp-validate`).
+- The IR experiment at θ = 1 reproduces the relaxed IR solution of Q2 (382.638 DKK, total slack 11.043 DKK).
+- After every solve, `solve.json` reports the largest complementarity product, strong-duality gap and member suboptimality against its own LP solved with HiGHS, simultaneous import/export (`max_simultaneous_kWh`) and the exceedance mismatch.

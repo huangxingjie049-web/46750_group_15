@@ -32,7 +32,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-`python main.py` runs the Q1–Q3 checks in order. Use `python main.py validate q1` or `python main.py validate q2` to stop earlier. For a quick review using recorded outputs, run Q1 with `python Q1/run_all.py --no-solve`, the Q2 figure command, or the Q3 archived figure command below.
+`python main.py` runs the Q1–Q3 checks in order. Use `python main.py validate q1` or `python main.py validate q2` to stop earlier. For a quick review using recorded outputs, run Q1 with `python Q1/run_all.py --no-solve`, the Q2 figure command, or Q3 step 24 (`python Q3/experiments.py --only 24`, figures from the saved results without solving).
 
 ## Code, inputs and results
 
@@ -48,12 +48,12 @@ python main.py
 | Location | Contents |
 | --- | --- |
 | `data/` | Shared d1 case: community and member assets, appliance parameters, bus prices and tariffs, and the DSO contract. |
-| `data/q3/` | Preference uncertainty rules and the four recorded candidate price vectors used as experiment inputs. |
+| `data/q3/` | Preference uncertainty rules. `n5_vectors/` archives four November 2026 candidate price vectors (not used in the report). |
 | `results/q1/` | Base dispatch and duals, R/I/C diagnostics, contract value, sensitivities, settlement and figures. |
 | `results/q2/` | Outside-option JSONs, experiment logs, figures, feasible IR solutions when available, and the recorded DP price source in `recorded/`. |
-| `results/q3/` | Generated scenarios, logs, solver results, evaluation tables and figures. The supplied report snapshot is in `recorded/`. Its redraw command writes to `recorded_review/`. |
+| `results/q3/` | Generated scenarios, logs, solver results, evaluation tables and figures. `recorded/` archives the November 2026 run (formative assessment) and is not used in the report; its redraw command writes to `recorded_review/`. |
 
-Q3 uses seed 1 for the in-sample scenarios and seed 1000 for 100 out-of-sample scenarios. The nested N study takes prefixes of the N=20 draw. Its N=1 draw differs from the deterministic benchmark, which fixes θ=1.
+Q3 uses seed 1 for the in-sample scenarios, seed 1000 for 100 out-of-sample scenarios and seed 500 for 100 validation scenarios (step 22). The nested N study takes prefixes of the N=20 draw. Its N=1 draw differs from the deterministic benchmark, which fixes θ=1.
 
 ### When you change something
 
@@ -112,33 +112,36 @@ All commands write a log to `results/q2/logs/`. The C price check and feeder fig
 
 ### Q3 · Pricing under preference uncertainty
 
-Run the Q1 base case before a fresh Q3 run. `python Q3/experiments.py` runs steps 01–21 in order and took around 9–10 hours on the reference 16-thread laptop. Use `--dry-run` to list the underlying commands. Use `--from N` to resume or `--only N` once the prerequisite outputs exist. Step 19 uses the BB price vector from step 04, and steps 20–21 summarize the solved runs.
+Run the Q1 base case before a fresh Q3 run. `python Q3/experiments.py` runs steps 01–24 in order and took around 9 hours on the reference 16-thread laptop. Use `--dry-run` to list the underlying commands. Use `--from N` to resume or `--only N` once the prerequisite outputs exist. Warm starts reuse the price vectors of earlier steps, so keep the order. Some runs stop at their time limits (ε = 0 in steps 13 and 23, steps 16–19, N = 20 in step 20); the report gives their objectives as upper bounds with the MILP gap. Step 22 needs steps 04, 07, 12 and 20; step 24 needs all solves. Details are in [Q3/README.md](Q3/README.md).
 
 | Experiment | Command | Main output |
 | --- | --- | --- |
-| 01 · §§3.1, 3.4 · Scenario generation and checks | `python Q3/experiments.py --only 1` | results/q3/scenarios/ and results/q3/scenario_checks.json |
-| 02 · §3.1 · Fixed-price C and historical DP diagnostics | `python Q3/experiments.py --only 2` | results/q3/E1_baseline_summary.csv and eval_*/ |
+| 01 · §3.1 · Scenario sets and checks | `python Q3/experiments.py --only 1` | results/q3/scenarios/ and results/q3/scenario_checks.json |
+| 02 · §3.1, Appendix · C and historical DP prices out of sample | `python Q3/experiments.py --only 2` | results/q3/E1_baseline_summary.csv and eval_*/ |
 | 03 · §3.1 · Deterministic DP, cap only | `python Q3/experiments.py --only 3` | results/q3/sdp/SDP_E_expected_bb-none/ |
-| 04 · §3.1 · Deterministic DP with BB | `python Q3/experiments.py --only 4` | results/q3/sdp/SDP_E_expected_bb-expectation/ |
+| 04 · §3.1 · Deterministic DP^BB | `python Q3/experiments.py --only 4` | results/q3/sdp/SDP_E_expected_bb-expectation/ |
 | 05 · §3.2 · Risk-neutral N=5, cap only | `python Q3/experiments.py --only 5` | results/q3/sdp/SDP_E_in5_bb-none/ |
 | 06 · §3.2 · Risk-neutral N=10, cap only | `python Q3/experiments.py --only 6` | results/q3/sdp/SDP_E_in10_bb-none/ |
-| 07 · §3.2 · Risk-neutral N=5 with BB | `python Q3/experiments.py --only 7` | results/q3/sdp/SDP_E_in5_bb-expectation/ |
-| 08 · §3.3 · CVaR N=5 with BB | `python Q3/experiments.py --only 8` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in5_bb-expectation/ |
-| 09 · §§3.3–3.4 · CVaR weight sweep | `python Q3/experiments.py --only 9` | results/q3/sdp/SDP_CVaR_*/ |
-| 10 · §§3.3–3.4 · CVaR confidence-level sweep | `python Q3/experiments.py --only 10` | results/q3/sdp/SDP_CVaR_*/ |
-| 11 · §§3.3–3.4 · Chance-constraint sweep, N=5 | `python Q3/experiments.py --only 11` | results/q3/sdp/SDP_CC_*_in5_*/ |
-| 12 · §§3.3–3.4 · Chance-constraint sweep, N=10 | `python Q3/experiments.py --only 12` | results/q3/sdp/SDP_CC_*_in10_*/ |
-| 13 · §3.2 · Risk-neutral N=10 with BB | `python Q3/experiments.py --only 13` | results/q3/sdp/SDP_E_in10_bb-expectation/ |
-| 14 · §3.3 · CVaR N=10 with BB | `python Q3/experiments.py --only 14` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in10_bb-expectation/ |
-| 15 · §3.4 · Evaluate four recorded N=5 candidate price vectors | `python Q3/experiments.py --only 15` | results/q3/selection_in5_on_in10.csv |
-| 16 · §§3.3–3.4 · Risk-neutral, penalty 3 DKK/kWh | `python Q3/experiments.py --only 16` | results/q3/sdp/SDP_E_pen3_*/ |
-| 17 · §§3.3–3.4 · CVaR, penalty 3 DKK/kWh | `python Q3/experiments.py --only 17` | results/q3/sdp/SDP_CVaR_*pen3_*/ |
-| 18 · §§3.3–3.4 · Chance-constraint sweep, penalty 3 DKK/kWh | `python Q3/experiments.py --only 18` | results/q3/sdp/SDP_CC_*pen3_*/ |
-| 19 · §3.4 · Nested scenario-count study | `python Q3/experiments.py --only 19` | results/q3/nstudy/summary.csv and scenarios/in*.json |
-| 20 · §3.5 and Appendix · Summarize solved runs | `python Q3/experiments.py --only 20` | results/q3/q3_summary.csv |
-| 21 · §3.5 and Appendix · Redraw report figures and deviation table | `python Q3/experiments.py --only 21` | results/q3/figures/ and results/q3/regret_by_deviation.csv |
+| 07 · §3.2 · Risk-neutral N=5, BB in expectation | `python Q3/experiments.py --only 7` | results/q3/sdp/SDP_E_in5_bb-expectation/ |
+| 08 · §3.3 · CVaR N=5 (α=0.9, w=0.5) | `python Q3/experiments.py --only 8` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in5_bb-expectation/ |
+| 09 · §3.3, Appendix · CVaR weight sweep | `python Q3/experiments.py --only 9` | results/q3/sdp/SDP_CVaR_a0.9_w*_in5_*/ |
+| 10 · §3.3, Appendix · CVaR confidence-level sweep | `python Q3/experiments.py --only 10` | results/q3/sdp/SDP_CVaR_a0.[468]_*/ |
+| 11 · §3.3, Appendix · Budget chance constraint, ε=0.2, 0.4, 0.6, N=5 | `python Q3/experiments.py --only 11` | results/q3/sdp/SDP_CC_eps0.[246]_in5_*/ |
+| 12 · §§3.2, 3.4 · Risk-neutral N=10, BB in expectation | `python Q3/experiments.py --only 12` | results/q3/sdp/SDP_E_in10_bb-expectation/ |
+| 13 · §3.3 · Budget chance constraint, ε=0 and 0.3, N=10 | `python Q3/experiments.py --only 13` | results/q3/sdp/SDP_CC_eps0*_in10_*/ |
+| 14 · §3.3 · CVaR N=10 | `python Q3/experiments.py --only 14` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_in10_bb-expectation/ |
+| 15 · §3.3 · Penalty 3 DKK/kWh, cap only | `python Q3/experiments.py --only 15` | results/q3/sdp/SDP_E_pen3_in5_bb-none/ |
+| 16 · §3.3 · Penalty 3 DKK/kWh, BB in expectation | `python Q3/experiments.py --only 16` | results/q3/sdp/SDP_E_pen3_in5_bb-expectation/ |
+| 17 · §3.3 · Penalty 3 DKK/kWh, CVaR | `python Q3/experiments.py --only 17` | results/q3/sdp/SDP_CVaR_a0.9_w0.5_pen3_in5_bb-expectation/ |
+| 18 · §3.5 · IR in the model, deterministic (extra) | `python Q3/experiments.py --only 18` | results/q3/sdp/SDP_E_expected_bb-expectation_ir-exp/ |
+| 19 · §3.5 · IR in the model, N=5 (extra) | `python Q3/experiments.py --only 19` | results/q3/sdp/SDP_E_in5_bb-expectation_ir-exp/ |
+| 20 · §3.4 · Nested scenario-count study, N=1, 2, 5, 10, 20 | `python Q3/experiments.py --only 20` | results/q3/nstudy/summary.csv and nstudy/N*/ |
+| 21 · Appendix · Summary of all solved runs | `python Q3/experiments.py --only 21` | results/q3/q3_summary.csv |
+| 22 · §3.4 · Selection among near-optimal vectors on 100 validation scenarios (seed 500) | `python Q3/experiments.py --only 22` | results/q3/selection_in10_on_val100_seed500.csv |
+| 23 · §3.3 · Budget chance constraint, ε=0, N=5 (after step 13) | `python Q3/experiments.py --only 23` | results/q3/sdp/SDP_CC_eps0_in5_bb-expectation/ |
+| 24 · §§3.1–3.5 · Report figures and deviation table (no solve) | `python Q3/experiments.py --only 24` | results/q3/figures/ and results/q3/regret_by_deviation.csv |
 | Deterministic evaluator validation at θ = 1 | `python Q3/run_q3.py validate` | results/q3/validation_theta1.json |
 | One-scenario and identical-scenario SDP limits | `python Q3/run_q3.py sdp-validate` | results/q3/validation_sdp.json |
 | Q3 regression tests | `python -m pytest Q3/tests/test_q3.py -q` | Console |
-| Redraw figures from archived report outputs | `python Q3/experiments.py --recorded-figures` | results/q3/recorded_review/figures/ |
+| Redraw figures from the November 2026 archive | `python Q3/experiments.py --recorded-figures` | results/q3/recorded_review/figures/ |
 

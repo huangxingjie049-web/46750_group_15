@@ -1,0 +1,188 @@
+{
+ "config": {
+  "name": "SDP_CC_eps0.4",
+  "risk": "neutral",
+  "cvar_alpha": 0.9,
+  "cvar_weight": 0.5,
+  "cap": "chance",
+  "epsilon": 0.4,
+  "chance_on": "budget",
+  "bb": "expectation",
+  "price_lb": 0.0,
+  "price_ub": null,
+  "time_limit": 1200.0,
+  "mip_gap": 0.001,
+  "threads": 0,
+  "seed": 0,
+  "warm_start": "pool:in5,C,results/q3/sdp/SDP_E_expected_bb-expectation/prices.json,C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.2_in5_bb-expectation\\prices.json,C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.4_in5_bb-expectation\\prices.json",
+  "start_time_limit": 120.0,
+  "bb_penalty": 100.0,
+  "ir": "none",
+  "ir_penalty": 100.0,
+  "mip_focus": 1,
+  "contract": {}
+ },
+ "N": 5,
+ "status": 2,
+ "solutions": 2,
+ "price_bounds": [
+  0.0,
+  12.625
+ ],
+ "runtime_s": 2.690000057220459,
+ "build_s": 1.9408843517303467,
+ "variables": 40111,
+ "constraints": 22442,
+ "sos1_pairs": 17640,
+ "binaries": 5,
+ "phase1": [
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.3_in10_bb-expectation\\prices.json",
+   "status": 2,
+   "runtime_s": 13.526999950408936,
+   "objective": 391.2433228867082
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0_in10_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 121.03999996185303,
+   "objective": 372.39038030702613
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_E_in10_bb-none\\prices.json",
+   "status": 9,
+   "runtime_s": 120.53500008583069
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\nstudy\\N10\\prices.json",
+   "status": 2,
+   "runtime_s": 9.726999998092651,
+   "objective": 387.91229693360543
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.2_in5_bb-expectation\\prices.json",
+   "status": 2,
+   "runtime_s": 65.67200016975403,
+   "objective": 370.38535358888225
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.4_in5_bb-expectation\\prices.json",
+   "status": 2,
+   "runtime_s": 33.526000022888184,
+   "objective": 370.62557573263183
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0_in5_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 122.97599983215332,
+   "objective": 370.8985080994839
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CVaR_a0.4_w0.5_in5_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 187.3050000667572
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CVaR_a0.6_w0.5_in5_bb-expectation\\prices.json",
+   "status": 4,
+   "runtime_s": 85.97899985313416
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CVaR_a0.9_w0.25_in5_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 127.00699996948242
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CVaR_a0.9_w0.5_pen3_in5_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 134.41899991035461
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CVaR_a0.9_w1_in5_bb-expectation\\prices.json",
+   "status": 9,
+   "runtime_s": 145.06399989128113
+  },
+  {
+   "start": "C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_E_in5_bb-expectation_ir-exp\\prices.json",
+   "status": 9,
+   "runtime_s": 121.03800010681152
+  },
+  {
+   "start": "C",
+   "status": 9,
+   "runtime_s": 120.95099997520447,
+   "objective": 533.6322228893156
+  },
+  {
+   "start": "results/q3/sdp/SDP_E_expected_bb-expectation/prices.json",
+   "status": 4,
+   "runtime_s": 10.151999950408936
+  }
+ ],
+ "phase1_runtime_s": 1418.9179997444153,
+ "warm_start": "complete solution of phase 1 (C:\\GitHub\\OPT_assignment2_Q3\\46750_group_15\\results\\q3\\sdp\\SDP_CC_eps0.2_in5_bb-expectation\\prices.json)",
+ "phase1_objective": 370.38535358888225,
+ "warm_start_prices": [
+  1.410000000001163,
+  1.410000000001072,
+  1.4100000000009156,
+  1.4100000000000974,
+  1.4100000000002297,
+  1.4100000000007054,
+  1.4100000000005795,
+  1.4100000000004336,
+  2.409999999999994,
+  3.4100000000016526,
+  3.410000000001589,
+  5.41000000000005,
+  3.4100000000014683,
+  3.410000000001512,
+  2.410000000001797,
+  1.9100000000018342,
+  1.9100000000016908,
+  1.4100000000000001,
+  2.1163434903066545,
+  12.625,
+  9.224243355907246,
+  1.5623268698076616,
+  1.4100000000015482,
+  1.4100000000012745
+ ],
+ "total_runtime_s": 1421.6079998016357,
+ "objective": 370.38535358888225,
+ "bound": 370.13085253092595,
+ "gap": 0.0006871250590507782,
+ "expected_cost": 370.3853535888856,
+ "prices": [
+  1.410000000001163,
+  1.410000000001072,
+  1.4100000000009156,
+  1.4100000000000974,
+  1.4100000000002297,
+  1.4100000000007054,
+  1.4100000000005795,
+  1.4100000000004336,
+  2.409999999999994,
+  3.4100000000016526,
+  3.410000000001589,
+  5.41000000000005,
+  3.4100000000014683,
+  3.410000000001512,
+  2.410000000001797,
+  1.9100000000018342,
+  1.9100000000016908,
+  1.4100000000000001,
+  2.1163434903066545,
+  12.625,
+  9.224243355907246,
+  1.5623268698076616,
+  1.4100000000015482,
+  1.4100000000012745
+ ],
+ "bb_residual": 0.0,
+ "max_complementarity": 0.0,
+ "max_strong_duality_gap": 2.72358136044204e-10,
+ "max_member_suboptimality": 9.903189379656396e-13,
+ "max_simultaneous_kWh": 0.0,
+ "max_excess_mismatch_kWh": 0.0
+}

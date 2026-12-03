@@ -1,0 +1,2 @@
+scenario,rule,J,physical,external,energy,tariff,penalty,revenue,budget_surplus,import_kWh,export_kWh,peak_import_kW,exceedance_kWh,hours_above_cap,max_exceedance_kW,value_tol,J_C,regret
+expected,optimistic,372.18421133696165,195.9822034552768,176.20200788168486,151.36387642742926,24.83813145425561,0.0,176.20201590206347,8.020378601258926e-06,180.08105263157896,23.27999875308239,9.39,0.0,0,0.0,1e-06,372.162434473684,0.02177686327763695

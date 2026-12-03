@@ -1,0 +1,130 @@
+using Q1: Q1   Q2: Q2
+{
+ "bridge_reproduces_Q1_members": true,
+ "J_C_Q1": 372.16243447368413,
+ "J_optimistic_at_C_prices": 372.16243447368413,
+ "difference": 0.0,
+ "passed": true
+}
+
+== prices C | set oos | rule independent | share of scenarios with exceedance 1.00
+                    mean      min   median      q95      max  cvar90_upper
+J                708.711  652.465  704.311  757.688  787.779       763.122
+regret           334.584  305.426  331.471  361.841  379.708       364.928
+penalty          308.615  268.682  304.741  346.479  370.405       350.627
+exceedance_kWh    30.861   26.868   30.474   34.648   37.040        35.063
+hours_above_cap    8.410    7.000    9.000   10.000   11.000        10.200
+peak_import_kW    22.000   22.000   22.000   22.000   22.000        22.000
+budget_surplus  -171.309 -217.414 -167.707 -154.505 -145.853      -152.474
+
+== prices C | set oos | rule optimistic | share of scenarios with exceedance 0.48
+                    mean      min   median      q95      max  cvar90_upper
+J                378.435  349.866  372.883  418.049  461.239       425.887
+regret             4.308   -0.000    1.003   22.202   53.168        27.693
+penalty            5.095    0.000    0.000   29.494   69.152        36.380
+exceedance_kWh     0.510    0.000    0.000    2.949    6.915         3.638
+hours_above_cap    0.980    0.000    0.000    4.000    7.000         4.400
+peak_import_kW     9.660    9.390    9.390   10.397   12.112        10.824
+budget_surplus   158.967  109.126  161.838  163.766  163.766       163.766
+
+== prices C | set oos | rule pessimistic | share of scenarios with exceedance 1.00
+                     mean      min    median       q95       max  cvar90_upper
+J                1075.862  989.708  1072.955  1136.921  1169.926      1142.308
+regret            701.735  642.669   700.159   740.829   761.856       744.113
+penalty           669.338  599.097   666.974   719.071   746.320       723.537
+exceedance_kWh     66.934   59.910    66.697    71.907    74.632        72.354
+hours_above_cap     8.370    8.000     8.000     9.000    10.000         9.200
+peak_import_kW     31.527   28.933    30.914    34.578    34.976        34.587
+budget_surplus   -538.460 -599.562  -536.393  -505.611  -483.096      -500.421
+
+== prices DP | set oos | rule independent | share of scenarios with exceedance 1.00
+                    mean      min   median      q95      max  cvar90_upper
+J                721.169  638.307  717.822  786.081  823.038       792.774
+regret           347.042  291.269  344.983  389.989  414.968       394.580
+penalty          351.719  284.814  348.908  405.356  436.599       411.141
+exceedance_kWh    35.172   28.481   34.891   40.536   43.660        41.114
+hours_above_cap   10.000    9.000   10.000   11.000   11.000        11.000
+peak_import_kW    18.107   16.933   18.063   18.945   19.371        19.011
+budget_surplus  -346.127 -416.900 -343.559 -311.912 -292.299      -307.615
+
+== prices DP | set oos | rule optimistic | share of scenarios with exceedance 0.66
+                    mean      min   median      q95      max  cvar90_upper
+J                377.738  348.364  374.000  409.511  427.160       411.326
+regret             3.611    0.000    1.225   12.519   19.089        13.221
+penalty            4.915    0.000    1.998   17.257   25.410        17.992
+exceedance_kWh     0.491    0.000    0.200    1.726    2.541         1.799
+hours_above_cap    1.160    0.000    1.000    2.000    3.000         2.200
+peak_import_kW     9.673    9.390    9.570   10.266   10.686        10.336
+budget_surplus    -2.696  -21.022   -0.418    1.841    1.852         1.842
+
+== prices DP | set oos | rule pessimistic | share of scenarios with exceedance 1.00
+                     mean       min    median       q95       max  cvar90_upper
+J                1122.509  1003.684  1117.753  1226.687  1274.287      1234.450
+regret            748.381   646.517   754.322   832.492   875.900       843.373
+penalty           715.030   595.526   719.289   811.878   856.384       816.400
+exceedance_kWh     71.503    59.553    71.929    81.188    85.638        81.640
+hours_above_cap     8.010     5.000     8.000    10.000    11.000        10.200
+peak_import_kW     30.107    28.933    30.063    30.945    31.371        31.011
+budget_surplus   -747.466  -876.706  -754.039  -659.228  -645.595      -656.885
+
+== prices C | set expected | rule independent | share of scenarios with exceedance 1.00
+                    mean      min   median      q95      max  cvar90_upper
+J                703.029  703.029  703.029  703.029  703.029       703.029
+regret           330.866  330.866  330.866  330.866  330.866       330.866
+penalty          304.100  304.100  304.100  304.100  304.100       304.100
+exceedance_kWh    30.410   30.410   30.410   30.410   30.410        30.410
+hours_above_cap    9.000    9.000    9.000    9.000    9.000         9.000
+peak_import_kW    22.000   22.000   22.000   22.000   22.000        22.000
+budget_surplus  -167.100 -167.100 -167.100 -167.100 -167.100      -167.100
+
+== prices C | set expected | rule optimistic | share of scenarios with exceedance 0.00
+                    mean      min   median      q95      max  cvar90_upper
+J                372.162  372.162  372.162  372.162  372.162       372.162
+regret             0.000    0.000    0.000    0.000    0.000         0.000
+penalty            0.000    0.000    0.000    0.000    0.000         0.000
+exceedance_kWh     0.000    0.000    0.000    0.000    0.000         0.000
+hours_above_cap    0.000    0.000    0.000    0.000    0.000         0.000
+peak_import_kW     9.390    9.390    9.390    9.390    9.390         9.390
+budget_surplus   163.766  163.766  163.766  163.766  163.766       163.766
+
+== prices C | set expected | rule pessimistic | share of scenarios with exceedance 1.00
+                     mean       min    median       q95       max  cvar90_upper
+J                1069.563  1069.563  1069.563  1069.563  1069.563      1069.563
+regret            697.400   697.400   697.400   697.400   697.400       697.400
+penalty           664.211   664.211   664.211   664.211   664.211       664.211
+exceedance_kWh     66.421    66.421    66.421    66.421    66.421        66.421
+hours_above_cap     8.000     8.000     8.000     8.000     8.000         8.000
+peak_import_kW     32.000    32.000    32.000    32.000    32.000        32.000
+budget_surplus   -533.634  -533.634  -533.634  -533.634  -533.634      -533.634
+
+== prices DP | set expected | rule independent | share of scenarios with exceedance 1.00
+                    mean      min   median      q95      max  cvar90_upper
+J                715.876  715.876  715.876  715.876  715.876       715.876
+regret           343.713  343.713  343.713  343.713  343.713       343.713
+penalty          347.611  347.611  347.611  347.611  347.611       347.611
+exceedance_kWh    34.761   34.761   34.761   34.761   34.761        34.761
+hours_above_cap   10.000   10.000   10.000   10.000   10.000        10.000
+peak_import_kW    18.000   18.000   18.000   18.000   18.000        18.000
+budget_surplus  -342.301 -342.301 -342.301 -342.301 -342.301      -342.301
+
+== prices DP | set expected | rule optimistic | share of scenarios with exceedance 1.00
+                    mean      min   median      q95      max  cvar90_upper
+J                373.357  373.357  373.357  373.357  373.357       373.357
+regret             1.195    1.195    1.195    1.195    1.195         1.195
+penalty            2.100    2.100    2.100    2.100    2.100         2.100
+exceedance_kWh     0.210    0.210    0.210    0.210    0.210         0.210
+hours_above_cap    1.000    1.000    1.000    1.000    1.000         1.000
+peak_import_kW     9.600    9.600    9.600    9.600    9.600         9.600
+budget_surplus     0.217    0.217    0.217    0.217    0.217         0.217
+
+== prices DP | set expected | rule pessimistic | share of scenarios with exceedance 1.00
+                     mean       min    median       q95       max  cvar90_upper
+J                1078.721  1078.721  1078.721  1078.721  1078.721      1078.721
+regret            706.559   706.559   706.559   706.559   706.559       706.559
+penalty           676.932   676.932   676.932   676.932   676.932       676.932
+exceedance_kWh     67.693    67.693    67.693    67.693    67.693        67.693
+hours_above_cap     7.000     7.000     7.000     7.000     7.000         7.000
+peak_import_kW     30.000    30.000    30.000    30.000    30.000        30.000
+budget_surplus   -705.146  -705.146  -705.146  -705.146  -705.146      -705.146
+
+E1 summary written to C:\GitHub\OPT_assignment2_Q3\46750_group_15\results\q3\E1_baseline_summary.csv

@@ -1,0 +1,2 @@
+scenario,probability,cost,physical,external,revenue,budget_surplus,penalty,exceedance_kWh,hours_above_cap,peak_import_kW,simultaneous_kWh,excess_mismatch_kWh,exempt
+0,1.0,372.1842113573403,195.98220609418254,176.20200526315804,176.2020052631581,5.684341886080802e-14,0.0,0.0,0,9.39,0.0,0.0,0
