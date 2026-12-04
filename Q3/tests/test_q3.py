@@ -82,7 +82,7 @@ def test_sdp_kkt_model_at_fixed_C_prices(base):
     C cost: the KKT reformulation selects the optimistic best response. Needs a Gurobi licence (skipped otherwise)."""
     gp = pytest.importorskip("gurobipy")
     from q3 import sdp
-    cfg = sdp.SDPConfig(name="test_fixed_C", bb="none", time_limit=120, warm_start="none")
+    cfg = sdp.SDPConfig(name="test_fixed_C", bb="none", time_limit=120, mip_gap=1e-6, warm_start="none")
     try:
         m, h = sdp.build(base, [sc.expected_scenario()], cfg)
     except gp.GurobiError as err:
