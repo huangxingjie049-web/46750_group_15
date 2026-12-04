@@ -85,7 +85,7 @@ Run the base case before computing metrics or settlement, and compute the metric
 
 ### Q2 · Uniform dynamic pricing
 
-All commands write a log to `results/q2/logs/`. The C price check and feeder figure read `results/q1/case_C/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing, and regenerate them after changing Q1 inputs. The supported capacity factors are 0.90, 1.00, 1.02, 1.04, 1.05 and 1.10. Manager runs use a 180-second time limit and a 2% MIP-gap target. IR relaxation uses a 300-second limit and prioritizes total IR slack before social cost. A time limit without an incumbent leaves feasibility unresolved. See [Q2](Q2/README.md) for the recorded numerical results.
+All commands write a log to `results/q2/logs/`. The C price check and feeder figure read `results/q1/base_case/C/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing, and regenerate them after changing Q1 inputs. The supported capacity factors are 0.90, 1.00, 1.02, 1.04, 1.05 and 1.10. Manager runs use a 180-second time limit and a 2% MIP-gap target. IR relaxation uses a 300-second limit and prioritizes total IR slack before social cost. A time limit without an incumbent leaves feasibility unresolved. See [Q2](Q2/README.md) for the recorded numerical results.
 
 | Experiment | Command | Main output |
 | --- | --- | --- |

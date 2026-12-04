@@ -5,29 +5,29 @@ The tables below list the solutions used in the report. Some logs under
 solutions. The report's IR relaxation solution is saved separately in
 `results/q2/recorded/ir_relax_RI_Q1new_report.sol`.
 
-Run from the project root. See the [main README](../README.md) for setup and prerequisites. Q2 experiment logs are stored in `results/q2/logs/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing.
+Run from the project root. See the [main README](../README.md) for setup and prerequisites. Q2 experiment logs are stored in `results/q2/logs/`. The C-price check and feeder comparison use the Q1 C outputs in `results/q1/base_case/C/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing.
 
 | Experiment | Command | Main output |
 | --- | --- | --- |
 | §2.1 · Follower LP KKT validation | `python Q2/run_experiment.py follower-kkt` | Log `follower-kkt.log` |
 | §2.1 · Independent stationarity check | `python Q2/run_experiment.py stationarity` | Log `stationarity.log` |
-| §2.3 · C dual prices, response selection and Table 9 | `python Q2/run_experiment.py c-prices` | Log `c-prices.log` |
+| §2.3 · C dual prices and response selection, Table 10 and Fig. 4 | `python Q2/run_experiment.py c-prices` | Log `c-prices.log` |
 | §§2.4–2.5 · R/I outside options for all six cap factors | `python Q2/run_experiment.py outside-options` | Log `outside-options.log` + `results/q2/outside_options/` |
-| §§2.2, 2.4 · DP, Tables 8 and 11 | `python Q2/run_experiment.py dp` | Log `dp.log` |
-| §§2.4–2.5 · Budget balance (BB), Tables 11–12 | `python Q2/run_experiment.py bb` | Log `bb.log` |
+| §§2.2, 2.4 · DP, Tables 9 and 11 | `python Q2/run_experiment.py dp` | Log `dp.log` |
+| §§2.4–2.5 · Budget balance (BB) at the base cap, Tables 11–13 | `python Q2/run_experiment.py bb` | Log `bb.log` |
 | §2.4 · Fixed transfers on the BB dispatch, Table 11 | `python Q2/run_experiment.py transfer` | Log `transfer.log` |
 | §2.4 · Strict IR at the base cap, Table 11 | `python Q2/run_experiment.py strict-ir` | Log `strict-ir.log` |
-| §2.5 · Strict IR at 110% capacity | `python Q2/run_experiment.py strict-ir-110` | Log `strict-ir-110.log` |
-| §2.5 · BB at 90% capacity, Table 12 | `python Q2/run_experiment.py bb-090` | Log `bb-090.log` |
-| §2.5 · BB at 102% capacity, Table 12 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.02 > results/q2/logs/q2_bb_cap_1p02.log 2>&1` | Log `q2_bb_cap_1p02.log` |
-| §2.5 · BB at 104% capacity, Table 12 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.04 > results/q2/logs/q2_bb_cap_1p04.log 2>&1` | Log `q2_bb_cap_1p04.log` |
-| §2.5 · BB at 105% capacity, Table 12 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.05 > results/q2/logs/q2_bb_cap_1p05.log 2>&1` | Log `q2_bb_cap_1p05.log` |
-| §2.5 · BB at 110% capacity, Table 12 | `python Q2/run_experiment.py bb-110` | Log `bb-110.log` |
-| §2.5 · Strict IR at 102% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.02 > results/q2/logs/q2_strict_ir_cap_1p02.log 2>&1` | Log `q2_strict_ir_cap_1p02.log` |
-| §2.5 · Strict IR at 104% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.04 > results/q2/logs/q2_strict_ir_cap_1p04.log 2>&1` | Log `q2_strict_ir_cap_1p04.log` |
-| §2.5 · Strict IR at 105% capacity | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.05 > results/q2/logs/q2_strict_ir_cap_1p05.log 2>&1` | Log `q2_strict_ir_cap_1p05.log` |
-| §2.4 · Lexicographic IR relaxation, Table 11 | `python Q2/run_experiment.py ir-relaxation` | Log `ir-relaxation.log` + `results/q2/solutions/` if feasible |
-| §§2.3, 2.5 · Redraw figures from the plotting script's input series | `python Q2/run_experiment.py figures` | Log `figures.log` + `results/q2/figures/` |
+| §2.5 · Strict IR at 110% capacity, Table 13 | `python Q2/run_experiment.py strict-ir-110` | Log `strict-ir-110.log` |
+| §2.5 · BB at 90% capacity, Table 13 | `python Q2/run_experiment.py bb-090` | Log `bb-090.log` |
+| §2.5 · BB at 102% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.02 > results/q2/logs/q2_bb_cap_1p02.log 2>&1` | Log `q2_bb_cap_1p02.log` |
+| §2.5 · BB at 104% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.04 > results/q2/logs/q2_bb_cap_1p04.log 2>&1` | Log `q2_bb_cap_1p04.log` |
+| §2.5 · BB at 105% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode BB --cap 1.05 > results/q2/logs/q2_bb_cap_1p05.log 2>&1` | Log `q2_bb_cap_1p05.log` |
+| §2.5 · BB at 110% capacity, Table 13 | `python Q2/run_experiment.py bb-110` | Log `bb-110.log` |
+| §2.5 · Strict IR at 102% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.02 > results/q2/logs/q2_strict_ir_cap_1p02.log 2>&1` | Log `q2_strict_ir_cap_1p02.log` |
+| §2.5 · Strict IR at 104% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.04 > results/q2/logs/q2_strict_ir_cap_1p04.log 2>&1` | Log `q2_strict_ir_cap_1p04.log` |
+| §2.5 · Strict IR at 105% capacity, Table 13 | `python -u Q2/Q2_2/run_manager_parameterized.py --mode STRICT_IR --cap 1.05 > results/q2/logs/q2_strict_ir_cap_1p05.log 2>&1` | Log `q2_strict_ir_cap_1p05.log` |
+| §2.4 · Lexicographic IR relaxation, Tables 11–12 | `python Q2/run_experiment.py ir-relaxation` | Log `ir-relaxation.log` + `results/q2/solutions/` if feasible |
+| §§2.3, 2.5 · Redraw Figs. 4–6 from the saved Q1 C dispatch and reported Q2 series | `python Q2/run_experiment.py figures` | Log `figures.log` + `results/q2/figures/` |
 | Fixed-price accounting diagnostic | `python Q2/run_experiment.py accounting` | Log `accounting.log` |
 
 
@@ -69,7 +69,7 @@ Additional results:
 - BB members violating IR: 8; total compensation required: 60.467734 DKK.
 - BB positive member gains: 73.253238 DKK.
 - BB saving relative to the total of the members' best R/I outside-option costs: 12.785504 DKK.
-- The base-case BB log includes the IR margin and shortfall for each of the 16 members. The BB residual is `2.990e-11 DKK`.
+- The report’s base-case BB run is recorded in `results/q2/recorded/logs/q2_bb_cap_1p00_member_ir.log`. It includes the IR margin and shortfall for all 16 members and a BB residual of `2.990e-11 DKK`.
 - Transfers are calculated after solving the BB model. They sum to zero within numerical tolerance and leave the selected dispatch and social cost unchanged.
 - Strict IR at the base capacity: the solver reached the 180-second time limit without finding a feasible solution. Feasibility remains unresolved.
 
@@ -97,17 +97,15 @@ Recorded final result:
 
 The solver reached the time limit during the first objective. The minimum total IR slack is bounded between zero and the feasible upper bound of 11.04281167 DKK. The second objective was not reached.
 
-The matching Gurobi solution file is:
+The report’s Gurobi solution is archived as `results/q2/recorded/ir_relax_RI_Q1new_report.sol`. Its objective is `11.042811666227573`, and the 16 individual `IR_slack` values support Table 12. New runs write their solutions to `results/q2/solutions/ir_relax_RI_Q1new.sol`.
 
-`results/q2/solutions/ir_relax_RI_Q1new.sol`
-
-Its recorded objective value is `11.042811666227573`, consistent with the final total IR slack above. The file also records the 16 individual `IR_slack` values. The social cost comes from the final experiment log.
+The bundled rerun log, `results/q2/recorded/logs/ir-relaxation.log`, records a feasible total slack of 42.988737 DKK and a social cost of 413.603393 DKK. The 382.638108 DKK social cost above is the figure cited in the report. The original solver log for that run is unavailable in this archive.
 
 ### 4. Import capacity sensitivity
 
 The capacity multipliers are applied to the base capacity of 9.39 kW. The tariff discount and exceedance penalty remain unchanged. The IR comparison at each capacity uses the matching R/I outside-option file.
 
-All values below are from the recorded DP + BB feasible solutions.
+Table 13 and Figs. 5–6 use the six reported DP + BB feasible solutions below. The plotting script retains the underlying precision and displays the figure labels to two decimal places.
 
 | Capacity factor | Capacity (kW) | Social cost (DKK) | Penalty (DKK) | Peak import (kW) | IR compensation (DKK) | MIP gap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -148,7 +146,7 @@ Strict BB + IR solutions were found at capacity factors 1.05 and 1.10.
 | Capacity penalty (DKK) | 0 | 0 |
 | Peak import (kW) | 9.8595 | 10.3290 |
 
-Both solutions satisfy BB and all individual IR constraints without fixed transfers. At 1.05, the strict run finds a different uniform hourly price vector from the BB-only run. Both solutions reach the same feeder peak and incur zero capacity penalty. The difference between their reported feasible social costs is approximately 0.017 DKK.
+Both reported solutions satisfy BB and all individual IR constraints without fixed transfers. The bundled 110% rerun in `results/q2/recorded/logs/strict-ir-110.log` independently confirms feasibility (16/16 members satisfy IR). It reports a feasible social cost of 362.16835421 DKK, a best bound of 361.59306474 DKK and a MIP gap of 0.1588%. The original solver log for the report’s 110% run is unavailable in this archive. At 1.05, the strict run finds a different uniform hourly price vector from the BB-only run. Both solutions reach the same feeder peak and incur zero capacity penalty. The difference between their reported feasible social costs is approximately 0.017 DKK.
 
 At capacity factors 1.00, 1.02 and 1.04, no strict BB + IR solution was found within 180 seconds. These cases remain unresolved. The lowest tested capacity at which a strict solution was found is 1.05, corresponding to 9.8595 kW. The minimum feasible capacity remains unknown.
 
@@ -159,4 +157,4 @@ At capacity factors 1.00, 1.02 and 1.04, no strict BB + IR solution was found wi
 - If the BB cases are rerun, check the plotting script's input series before regenerating or replacing the figures. Any capacity-sensitivity figure used in the report should use the six-factor series above and the updated 1.00 result.
 - Keep the capacity factor consistent between the manager run and its `outside_costs_RI_cap_*.json` file.
 - A time-limited strict run with no feasible solution found is unresolved. The script may exit with `No feasible incumbent (status 9)` after writing the solver status to the log.
-- The recorded results above are reference outputs from the corresponding experiments.
+- Use the report values above when checking the report’s tables and figures. The bundled DP, BB at 90% and 110%, strict IR at 110%, and IR relaxation logs include reruns whose feasible objectives differ from the report values.
