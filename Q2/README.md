@@ -139,14 +139,22 @@ Strict BB + IR solutions were found at capacity factors 1.05 and 1.10.
 
 | Metric | 105% capacity | 110% capacity |
 | --- | ---: | ---: |
-| Social cost (DKK) | 365.75834275 | 361.59306474 |
-| MIP gap | 0.0528% | 0.0000% |
+| Social cost (DKK) | 365.75834275 | 362.16835421 |
+| MIP gap | 0.0528% | 0.1588% |
 | Members satisfying IR | 16/16 | 16/16 |
 | BB residual (DKK) | `1.651e-11` | Approximately zero |
-| Capacity penalty (DKK) | 0 | 0 |
-| Peak import (kW) | 9.8595 | 10.3290 |
+| Capacity penalty (DKK) | 0 | 0.73052632 |
+| Peak import (kW) | 9.8595 | 10.4021 |
 
-Both reported solutions satisfy BB and all individual IR constraints without fixed transfers. The bundled 110% rerun in `results/q2/recorded/logs/strict-ir-110.log` independently confirms feasibility (16/16 members satisfy IR). It reports a feasible social cost of 362.16835421 DKK, a best bound of 361.59306474 DKK and a MIP gap of 0.1588%. The original solver log for the report’s 110% run is unavailable in this archive. At 1.05, the strict run finds a different uniform hourly price vector from the BB-only run. Both solutions reach the same feeder peak and incur zero capacity penalty. The difference between their reported feasible social costs is approximately 0.017 DKK.
+Both reported solutions satisfy BB and all 16 individual IR constraints
+without fixed transfers. The 110% result in the report comes from
+`results/q2/recorded/logs/strict-ir-110.log`. The solver's lower bound
+for that run was 361.59306474 DKK.
+
+At 105% capacity, the strict BB+IR run finds a different uniform hourly
+price vector from the BB-only run. Both solutions reach the same
+feeder peak and incur zero capacity penalty. Their reported feasible
+social costs differ by approximately 0.017 DKK.
 
 At capacity factors 1.00, 1.02 and 1.04, no strict BB + IR solution was found within 180 seconds. These cases remain unresolved. The lowest tested capacity at which a strict solution was found is 1.05, corresponding to 9.8595 kW. The minimum feasible capacity remains unknown.
 
@@ -157,4 +165,6 @@ At capacity factors 1.00, 1.02 and 1.04, no strict BB + IR solution was found wi
 - If the BB cases are rerun, check the plotting script's input series before regenerating or replacing the figures. Any capacity-sensitivity figure used in the report should use the six-factor series above and the updated 1.00 result.
 - Keep the capacity factor consistent between the manager run and its `outside_costs_RI_cap_*.json` file.
 - A time-limited strict run with no feasible solution found is unresolved. The script may exit with `No feasible incumbent (status 9)` after writing the solver status to the log.
-- Use the report values above when checking the report’s tables and figures. The bundled DP, BB at 90% and 110%, strict IR at 110%, and IR relaxation logs include reruns whose feasible objectives differ from the report values.
+- Use the report values above when checking the report’s tables and
+figures. The bundled DP, BB at 90% and 110%, and IR relaxation logs
+include reruns whose feasible objectives differ from the report values.
