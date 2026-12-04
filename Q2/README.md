@@ -1,5 +1,10 @@
 # Q2 · Uniform dynamic pricing
 
+The tables below list the solutions used in the report. Some logs under
+`results/q2/recorded/logs/` are later reruns and report different feasible
+solutions. The report's IR relaxation solution is saved separately in
+`results/q2/recorded/ir_relax_RI_Q1new_report.sol`.
+
 Run from the project root. See the [main README](../README.md) for setup and prerequisites. Q2 experiment logs are stored in `results/q2/logs/`. Run `outside-options` before the manager experiments if the required R/I reference files are missing.
 
 | Experiment | Command | Main output |
