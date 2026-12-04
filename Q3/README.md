@@ -174,3 +174,7 @@ Every (member, scenario) pair adds one Q2 KKT system, so the size is linear in N
 - SDP with N = 1, θ = 1 and cap only reproduces the C cost and is proven optimal; three identical copies give the same result (`sdp-validate`).
 - The IR experiment at θ = 1 reproduces the relaxed IR solution of Q2 (382.638 DKK, total slack 11.043 DKK).
 - After every solve, `solve.json` reports the largest complementarity product, strong-duality gap and member suboptimality against its own LP solved with HiGHS, simultaneous import/export (`max_simultaneous_kWh`) and the exceedance mismatch.
+- `sdp-validate` reproduced the Q1 C objective of 372.162434 DKK
+  in both the single-scenario case and the case with three identical
+  scenario copies. The solver reported MIP gaps of 0.0000% and
+  0.0900%, respectively, both within the configured 0.1% tolerance.
