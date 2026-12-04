@@ -77,7 +77,7 @@ Run the base case before computing metrics or settlement, and compute the metric
 | §§1.1–1.2 · R/I/C base case, validation, Tables 4–5 and Fig. 1 | `python Q1/base_case.py` | results/q1/base_case/ |
 | §1.3 · Contract value metrics | `python Q1/contract_metrics.py` | results/q1/contract_metrics/contract_value_metrics.csv |
 | §§1.4, 1.6 · Discount, cap and penalty sweeps, Table 6 and Figs. 2–3 | `python Q1/sensitivity.py` | results/q1/sensitivity/ |
-| §1.5 · Settlement, budget balance and IR, Table 7 | `python Q1/settlement_analysis.py` | results/q1/settlement/ |
+| §1.5 · Settlement, budget balance and IR, Tables 7–8 | `python Q1/settlement_analysis.py` | results/q1/settlement/ |
 | §1.2 · Standalone R/I/C dispatch diagnostic | `python Q1/main.py --variant all` | results/q1/minimum/ |
 | §1.2 · Reference dispatch tie audit | `python Q1/audit_reference_ties.py` | results/q1/minimum/reference_tie_audit.json |
 | Redraw Fig. 1 from saved dispatch | `python Q1/base_case.py --plots-only` | results/q1/base_case/ |
@@ -112,7 +112,9 @@ All commands write a log to `results/q2/logs/`. The C price check and feeder fig
 
 ### Q3 · Pricing under preference uncertainty
 
-Run the Q1 base case before a fresh Q3 run. `python Q3/experiments.py` runs steps 01–24 in order and took around 9 hours on the reference 16-thread laptop. Use `--dry-run` to list the underlying commands. Use `--from N` to resume or `--only N` once the prerequisite outputs exist. Warm starts reuse the price vectors of earlier steps, so keep the order. Some runs stop at their time limits (ε = 0 in steps 13 and 23, steps 16–19, N = 20 in step 20); the report gives their objectives as upper bounds with the MILP gap. Step 22 needs steps 04, 07, 12 and 20; step 24 needs all solves. Details are in [Q3/README.md](Q3/README.md).
+If the saved Q1 outputs are missing, run `python Q1/base_case.py`
+to generate the C benchmark and `python Q1/main.py --variant all`
+to generate `results/q1/minimum/shares.json` before running Q3. `python Q3/experiments.py` runs steps 01–24 in order and took around 9 hours on the reference 16-thread laptop. Use `--dry-run` to list the underlying commands. Use `--from N` to resume or `--only N` once the prerequisite outputs exist. Warm starts reuse the price vectors of earlier steps, so keep the order. Some runs stop at their time limits (ε = 0 in steps 13 and 23, steps 16–19, N = 20 in step 20); the report gives their objectives as upper bounds with the MILP gap. Step 22 needs steps 04, 07, 12 and 20; step 24 redraws figures from available saved results and refreshes the summary CSV without solving. Details are in [Q3/README.md](Q3/README.md).
 
 | Experiment | Command | Main output |
 | --- | --- | --- |
